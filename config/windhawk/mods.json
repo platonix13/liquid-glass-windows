@@ -1,0 +1,36 @@
+{
+    "mods":  [
+                 {
+                     "id":  "windows-11-taskbar-styler",
+                     "version":  "1.11.2",
+                     "include":  "explorer.exe",
+                     "exclude":  "",
+                     "architecture":  "x86-64",
+                     "sha256":  "F4463E1176D063B1C659A58CD63620B3955DEED269EB84DBA4C00FF5F0E93495"
+                 },
+                 {
+                     "id":  "taskbar-dock-animation",
+                     "version":  "1.9.2",
+                     "include":  "explorer.exe",
+                     "exclude":  "",
+                     "architecture":  "x86-64",
+                     "sha256":  "3226944FD064C51E8847DCE689F4C8AD86CB1F1CF1FAAED38B334BDE2502BE9F"
+                 },
+                 {
+                     "id":  "windows-11-start-menu-styler",
+                     "version":  "1.4.1",
+                     "include":  "StartMenuExperienceHost.exe|SearchHost.exe|SearchApp.exe",
+                     "exclude":  "",
+                     "architecture":  "x86-64",
+                     "sha256":  "957E3FA299D924B67E28C6D8CBA2B1FCF8CCAE3D0AB9FE66053CA186FBB7CEC6"
+                 },
+                 {
+                     "id":  "windows-11-notification-center-styler",
+                     "version":  "1.8",
+                     "include":  "ShellExperienceHost.exe|ShellHost.exe",
+                     "exclude":  "",
+                     "architecture":  "x86-64",
+                     "sha256":  "8928276296F1AB2CF55C8AFFFCCFC9C663519F21814EA80F32C4F0E6CDE4239B"
+                 }
+             ]
+}
