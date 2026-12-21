@@ -47,7 +47,12 @@
     {
         "name":  "controlStyles[4].styles[0]",
         "kind":  "String",
-        "value":  "Margin={{$TrayInFrame?91+max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):50}},0,{{$TrayInFrame?-max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):0}},{{$TrayInFrame?-4:0}}"
+        "value":  "Margin={{$TrayInFrame?91+max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):0}},0,{{$TrayInFrame?-max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):6}},{{$TrayInFrame?-4:0}}"
+    },
+    {
+        "name":  "controlStyles[4].styles[1]",
+        "kind":  "String",
+        "value":  "HorizontalAlignment={{$TrayInFrame?`Left`:`Right`}}"
     },
     {
         "name":  "controlStyles[4].target",

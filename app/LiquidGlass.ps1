@@ -46,6 +46,8 @@ function Set-LiquidGlass([bool]$on) {
         New-ItemProperty -LiteralPath $k -Name Disabled -PropertyType DWord -Value ([int](-not $on)) -Force | Out-Null
         Update-ModStamp $k
     }
+    # Glass File Explorer windows: takes effect in windows opened after Explorer restarts.
+    [void](Set-ExplorerBlurMica $on)
     if (-not (Test-Path -LiteralPath $script:StateKey)) { New-Item -Path $script:StateKey -Force | Out-Null }
     New-ItemProperty -LiteralPath $script:StateKey -Name Enabled -PropertyType DWord -Value ([int]$on) -Force | Out-Null
 }
@@ -136,6 +138,7 @@ function Switch-To([bool]$on) {
         Set-LiquidGlass $on
         Update-Tray
         $msg = $(if ($on) { L 'Liquid Glass is on.' 'Оформление Liquid Glass включено.' } else { L 'Mods are off, Windows looks plain.' 'Моды выключены, Windows в обычном виде.' })
+        if (Get-ExplorerBlurMicaDll) { $msg += ' ' + (L 'File Explorer windows change after Explorer restarts.' 'Окна Проводника сменят вид после перезапуска Проводника.') }
         $tray.ShowBalloonTip(2500, 'Liquid Glass', $msg, 'Info')
     } catch {
         $tray.ShowBalloonTip(5000, 'Liquid Glass', ((L 'Failed: ' 'Не получилось: ') + $_.Exception.Message), 'Error')

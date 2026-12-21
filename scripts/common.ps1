@@ -63,3 +63,28 @@ if ($saved -in @('en', 'ru')) { $script:UiLang = $saved }
 Remove-Variable saved
 
 function L([string]$en, [string]$ru) { if ($script:UiLang -eq 'ru') { $ru } else { $en } }
+
+# ExplorerBlurMica (glass File Explorer windows) lives in <InstallDir>\ExplorerBlurMica.
+function Get-ExplorerBlurMicaDll {
+    $dir = (Get-ItemProperty -LiteralPath $script:StateKey -ErrorAction SilentlyContinue).InstallDir
+    if (-not $dir) { return $null }
+    $dll = Join-Path $dir 'ExplorerBlurMica\ExplorerBlurMica.dll'
+    if (Test-Path -LiteralPath $dll) { $dll } else { $null }
+}
+
+# Registers (on) or unregisters (off) ExplorerBlurMica. Explorer picks the change up
+# when it starts again. Returns $false when it is not installed.
+function Set-ExplorerBlurMica([bool]$on, [string]$dll = (Get-ExplorerBlurMicaDll)) {
+    if (-not $dll) { return $false }
+    $a = @('/s', "`"$dll`""); if (-not $on) { $a = @('/u') + $a }
+    $p = Start-Process -FilePath "$env:WINDIR\System32\regsvr32.exe" -ArgumentList $a -Wait -PassThru -WindowStyle Hidden
+    if ($p.ExitCode -ne 0) { throw "regsvr32 $($a -join ' ') -> $($p.ExitCode)" }
+    return $true
+}
+
+# Restarts Explorer (Windows starts it again by itself; started here only if it did not).
+function Restart-Explorer {
+    Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
+    for ($i = 0; $i -lt 20 -and -not (Get-Process explorer -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 250 }
+    if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process "$env:WINDIR\explorer.exe" }
+}

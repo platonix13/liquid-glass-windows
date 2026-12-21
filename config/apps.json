@@ -3,5 +3,11 @@
                      "version":  "1.7.3",
                      "url":  "https://github.com/ramensoftware/windhawk/releases/download/v1.7.3/windhawk_setup.exe",
                      "sha256":  "5116CC1703384AAC88B8D7A3B57F172AEA5DA32B6DF7355FB2F8247D23813C8F"
-                 }
+                 },
+    "explorerBlurMica":  {
+                             "version":  "2.0.1",
+                             "url":  "https://github.com/Maplespe/ExplorerBlurMica/releases/download/2.0.1/Release_x64.zip",
+                         "sha256":  "70E982BBFEDCA5F1DF51F7B2F7713CEDAF3124053074737B3D77E460894D2FC7",
+                             "dllSha256":  "F0FB61E3ABD19EEE67BA486045DA823A62F6B7E99FF4C51375BC280246FA49A5"
+                         }
 }

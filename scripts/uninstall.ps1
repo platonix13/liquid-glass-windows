@@ -43,6 +43,8 @@ try {
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     Unregister-ScheduledTask -TaskName 'LiquidGlassWindows' -Confirm:$false -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Liquid Glass.lnk') -Force -ErrorAction SilentlyContinue
+    # Glass File Explorer: unregister, then restart Explorer so the DLL is free to delete.
+    if (Set-ExplorerBlurMica $false) { Restart-Explorer; Start-Sleep -Seconds 2; Write-Host (L 'ExplorerBlurMica switched off' 'ExplorerBlurMica выключен') }
     $dir = $null
     if (Test-Path -LiteralPath $script:StateKey) { $dir = (Get-ItemProperty -LiteralPath $script:StateKey).InstallDir; Remove-Item -LiteralPath $script:StateKey -Recurse -Force }
     if ($dir -and (Test-Path -LiteralPath $dir) -and (Resolve-Path $Repo).Path.TrimEnd('\') -ne $dir.TrimEnd('\')) {

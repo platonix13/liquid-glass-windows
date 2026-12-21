@@ -147,6 +147,26 @@ try {
     }
     if ($profileObj) { Write-Utf8NoBom $wh.Profile ($profileObj | ConvertTo-Json -Depth 10 -Compress) }
 
+    # --- ExplorerBlurMica: glass File Explorer windows --------------------------
+    Step (L 'File Explorer glass (ExplorerBlurMica)' 'Стеклянный Проводник (ExplorerBlurMica)')
+    $ebm = $apps.explorerBlurMica
+    $ebmDir = Join-Path $InstallDir 'ExplorerBlurMica'
+    $ebmDll = Join-Path $ebmDir 'ExplorerBlurMica.dll'
+    New-Item -ItemType Directory -Force -Path $ebmDir | Out-Null
+    if (-not ((Test-Path -LiteralPath $ebmDll) -and (Get-FileHash -LiteralPath $ebmDll -Algorithm SHA256).Hash -eq $ebm.dllSha256)) {
+        $zip = Get-Verified $ebm.url $ebm.sha256 'ExplorerBlurMica.zip'
+        $x = Join-Path $dl 'ExplorerBlurMica'
+        if (Test-Path -LiteralPath $x) { Remove-Item -LiteralPath $x -Recurse -Force }
+        Expand-Archive -LiteralPath $zip -DestinationPath $x -Force
+        $f = Get-ChildItem -LiteralPath $x -Recurse -Filter 'ExplorerBlurMica.dll' | Select-Object -First 1
+        if (-not $f -or (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash -ne $ebm.dllSha256) { throw (L "Checksum mismatch for $($ebm.url)" "Контрольная сумма не совпала: $($ebm.url)") }
+        Copy-Item -LiteralPath $f.FullName -Destination $ebmDll -Force
+    }
+    # The DLL reads config.ini from its own folder.
+    Copy-Item -LiteralPath (Join-Path $Repo 'config\explorerblurmica\config.ini') -Destination $ebmDir -Force
+    [void](Set-ExplorerBlurMica $true $ebmDll)
+    Ok (L "ExplorerBlurMica $($ebm.version)" "ExplorerBlurMica $($ebm.version)")
+
     # --- Windows look --------------------------------------------------------
     Step (L 'Windows settings' 'Настройки Windows')
     $pers = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
@@ -155,12 +175,11 @@ try {
     New-ItemProperty -Path $pers -Name EnableTransparency -PropertyType DWord -Value 1 -Force | Out-Null
     New-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name TaskbarAl -PropertyType DWord -Value 1 -Force | Out-Null
     Ok (L 'dark theme, transparency, centred taskbar' 'тёмная тема, прозрачность, панель задач по центру')
-    $restartExplorer = $false
     if (-not $KeepTaskbar) {
         $sr = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'
         if (Test-Path -LiteralPath $sr) {
             $b = (Get-ItemProperty -LiteralPath $sr).Settings
-            if (($b[8] -band 1) -eq 0) { $b[8] = $b[8] -bor 1; Set-ItemProperty -LiteralPath $sr -Name Settings -Value $b; $restartExplorer = $true }
+            if (($b[8] -band 1) -eq 0) { $b[8] = $b[8] -bor 1; Set-ItemProperty -LiteralPath $sr -Name Settings -Value $b }
             Ok (L 'taskbar auto-hide on' 'автоскрытие панели задач включено')
         }
     }
@@ -199,14 +218,19 @@ try {
     if ($Lang) { New-ItemProperty -LiteralPath $script:StateKey -Name Lang -PropertyType String -Value $Lang -Force | Out-Null }
     else { Remove-ItemProperty -LiteralPath $script:StateKey -Name Lang -ErrorAction SilentlyContinue }
     New-ItemProperty -LiteralPath $script:StateKey -Name InstallDir -PropertyType String -Value $InstallDir -Force | Out-Null
-    if ($restartExplorer) {
-        Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
-        Start-Sleep -Seconds 2
-        if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process "$env:WINDIR\explorer.exe" }
-        Start-Sleep -Seconds 3
+    Ok (L "installed to $InstallDir" "установлено в $InstallDir")
+
+    # --- restart the shell ---------------------------------------------------
+    # Menus and flyouts that are already open in memory keep the old look, so
+    # Explorer and the shell hosts start again with every style loaded (no reboot needed).
+    Step (L 'Restarting Explorer and the shell menus' 'Перезапуск Проводника и меню оболочки')
+    Restart-Explorer
+    foreach ($n in 'StartMenuExperienceHost', 'ShellExperienceHost', 'SearchHost', 'ShellHost') {
+        Get-Process $n -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     }
+    Start-Sleep -Seconds 3
     Start-ScheduledTask -TaskName 'LiquidGlassWindows'
-    Ok (L "installed to $InstallDir, icon started" "установлено в $InstallDir, значок запущен")
+    Ok (L 'done, tray icon started' 'готово, значок в трее запущен')
 
     Write-Host ''
     Write-Host (L 'Done. The drop icon is in the hidden tray icons: right click it to switch Liquid Glass off or on.' 'Готово. Значок-капля в скрытых значках трея: правый клик по нему выключает и включает Liquid Glass.') -ForegroundColor Green

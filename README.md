@@ -31,7 +31,9 @@ What changes:
 3. Wait about a minute. The installer:
    - downloads and silently installs **Windhawk** if it is missing;
    - installs the four Windhawk mods with ready-made settings;
-   - turns on the dark theme and adds the tray icon.
+   - installs **ExplorerBlurMica** for glass File Explorer windows;
+   - turns on the dark theme and adds the tray icon;
+   - restarts Explorer and the shell menus, so everything shows up without a reboot.
 
 Every download is checked against the SHA-256 checksums in `config`. Running the installer again is safe: it just brings everything back to the saved settings.
 
@@ -46,10 +48,10 @@ Options (add them after `install.cmd`):
 
 After installing, a **drop** icon appears among the hidden tray icons (the button next to the clock).
 
-- **Right click → "Switch off (plain Windows)"** turns every mod off, and Windows looks plain again right away. Nothing needs restarting.
+- **Right click → "Switch off (plain Windows)"** turns every mod off, and Windows looks plain again right away. File Explorer windows turn plain after **"Restart Explorer"**.
 - **Right click → "Switch Liquid Glass on"** brings everything back.
 - **Double click** toggles.
-- **"Restart Explorer"** helps if the taskbar is drawn wrong.
+- **"Restart Explorer"** applies the File Explorer look after switching, and helps if the taskbar is drawn wrong.
 
 The icon starts at sign-in through the `LiquidGlassWindows` scheduled task with administrator rights, so switching never shows a UAC prompt. If you removed the icon, bring it back from Start → **Liquid Glass**.
 
@@ -62,12 +64,13 @@ The icon starts at sign-in through the `LiquidGlassWindows` scheduled task with 
 | Taskbar Dock Animation | 1.9.2 | mods.windhawk.net |
 | Windows 11 Start Menu Styler | 1.4.1 | mods.windhawk.net |
 | Windows 11 Notification Center Styler | 1.8 | mods.windhawk.net |
+| [ExplorerBlurMica](https://github.com/Maplespe/ExplorerBlurMica) | 2.0.1 | GitHub release Maplespe/ExplorerBlurMica |
 
-The mods are the prebuilt files from the official Windhawk server, the same ones Windhawk installs itself. Their settings are in `config/windhawk/settings`.
+The mods are the prebuilt files from the official Windhawk server, the same ones Windhawk installs itself. Their settings are in `config/windhawk/settings`. ExplorerBlurMica goes to `C:\Program Files\LiquidGlassWindows\ExplorerBlurMica` with the settings from `config/explorerblurmica/config.ini`.
 
 ## Uninstall
 
-Run **`uninstall.cmd`**. It switches the mods off and removes the icon, the scheduled task and the Start menu entry.
+Run **`uninstall.cmd`**. It switches the mods off, removes ExplorerBlurMica (Explorer restarts once), the icon, the scheduled task and the Start menu entry.
 
 - `uninstall.cmd -RemoveMods` also deletes the mods.
 - Windhawk stays installed. Remove it in Settings → Apps if you do not need it.
@@ -85,7 +88,7 @@ The script updates the `config` folder; then commit the changes.
 ## Requirements
 
 - Windows 11 x64.
-- Tested on build 26300, 3840×2160 at 200% scaling.
+- Tested on build 26300, 3840×2160 at 200% scaling. On other builds the taskbar layout of the Taskbar Styler theme may differ a little.
 - Internet access during installation.
 
 ## Layout
@@ -102,4 +105,4 @@ docs/screenshots/             images for this README
 ## Licenses
 
 - The scripts in this repository are MIT licensed, see `LICENSE`.
-- Windhawk and the mods belong to their authors and are downloaded from official sources during installation.
+- Windhawk, the mods and ExplorerBlurMica (LGPL-3.0) belong to their authors and are downloaded from official sources during installation.
