@@ -1,0 +1,22 @@
+name: Experiment 2
+on: { push: { paths: ['.github/workflows/experiment2.yml'] } }
+permissions: { contents: read }
+jobs:
+  vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { v: current, url: 'https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq qemu-system-x86 ovmf genisoimage imagemagick >/dev/null
+          sudo chmod 666 /dev/kvm
+          curl -sSfL --retry 3 -w '%{url_effective}\n' -o /tmp/win.iso "${{ matrix.url }}"
+          git archive -o /tmp/repo.zip HEAD
+      - run: LIMIT=55 python3 tests/vm/run.py /tmp/win.iso /tmp/repo.zip shots
+      - if: always()
+        run: for f in shots/*.jpg; do echo "IMG ${{ matrix.v }}-$(basename $f .jpg) $(base64 -w0 $f)"; done
