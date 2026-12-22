@@ -15,9 +15,27 @@ function Look($prefix) {
     Start-Process explorer.exe C:\Windows; Start-Sleep 8; Shot "$prefix-explorer"
     WinKey; Start-Sleep 5; Shot "$prefix-start"; WinKey; Start-Sleep 2
     WinKey 0x41; Start-Sleep 5; Shot "$prefix-quick"; WinKey 0x41; Start-Sleep 2
+    WinKey 0x4E; Start-Sleep 5; Shot "$prefix-calendar"; WinKey 0x4E; Start-Sleep 2
+}
+# First sign-in: bring Windows up to date, then continue here after a restart.
+if (-not (Test-Path C:\prepared)) {
+    New-Item C:\prepared | Out-Null
+    powercfg /change monitor-timeout-ac 0
+    New-Item HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Force | New-ItemProperty -Name NoAutoUpdate -Value 1 -PropertyType DWord | Out-Null
+    # Without a graphics card Windows draws acrylic as a solid colour; this makes it draw the real thing.
+    New-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\Dwm -Name ForceEffectMode -Value 2 -PropertyType DWord -Force | Out-Null
+    $a = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\guest.ps1'
+    Register-ScheduledTask -TaskName guest -Action $a -Trigger (New-ScheduledTaskTrigger -AtLogOn -User tester) -RunLevel Highest -User tester | Out-Null
+    try {
+        Invoke-WebRequest "$h/file/update.msu" -OutFile C:\update.msu -UseBasicParsing
+        dism /online /add-package /packagepath:C:\update.msu /quiet /norestart
+        Say "update installed: $LASTEXITCODE (3010 = restart needed)"
+        Remove-Item C:\update.msu
+    } catch { Say "no update: $_" }
+    shutdown /r /t 3
+    return
 }
 try {
-    powercfg /change monitor-timeout-ac 0
     Start-Sleep 45   # let the first sign-in settle
     $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
     Say "BUILD $($cv.CurrentBuild).$($cv.UBR) $($cv.DisplayVersion)"
@@ -29,7 +47,10 @@ try {
     Start-Sleep 5
     Look 'on'
     Say (cmd /c "check.cmd -NoPause 2>&1")
-    # The icon must survive a restart of Explorer.
+    # The icon must survive a restart of Explorer: show it next to the clock to see that.
+    Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue |
+        Where-Object { (Get-ItemProperty $_.PSPath).ExecutablePath -like '*powershell.exe' } |
+        ForEach-Object { New-ItemProperty $_.PSPath -Name IsPromoted -Value 1 -PropertyType DWord -Force | Out-Null; Say 'icon promoted' }
     Get-Process explorer | Stop-Process -Force; Start-Sleep 15
     Look 'restarted'
     $app = "$env:ProgramFiles\LiquidGlassWindows\app\LiquidGlass.ps1"

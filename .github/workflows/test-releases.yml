@@ -1,0 +1,64 @@
+name: Test on Windows 11 releases
+
+# Installs each Windows 11 release from Microsoft's evaluation ISO in a virtual machine,
+# updates it, and runs the whole cycle there. Takes about an hour, so it is started by hand.
+on:
+  workflow_dispatch:
+  push: { paths: ['.github/workflows/test-releases.yml', 'tests/vm/**'] }
+
+permissions:
+  contents: read
+
+jobs:
+  vm:
+    name: ${{ matrix.v }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - v: 21H2
+            iso: https://software-static.download.prss.microsoft.com/sg/download/888969d5-f34g-4e03-ac9d-1f9786c66749/22000.318.211104-1236.co_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
+            kb: KB5044280
+            title: '^2024-10 Cumulative.*for x64'
+          - v: 22H2
+            iso: https://software-static.download.prss.microsoft.com/dbazure/988969d5-f34g-4e03-ac9d-1f9786c66751/22621.525.220925-0207.ni_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
+            kb: KB5066793
+            title: '22H2 for x64'
+          - v: 23H2
+            iso: https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/22631.2428.231001-0608.23H2_NI_RELEASE_SVC_REFRESH_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
+            kb: KB5136483
+            title: '23H2 for x64'
+          - v: 24H2
+            iso: https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26100.1742.240906-0331.ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
+            kb: KB5143899
+            title: '24H2 for x64'
+          - v: 25H2
+            iso: https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26200.6584.250915-1905.25h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
+            kb: KB5143899
+            title: '25H2 for x64'
+          - v: 26H2
+            iso: https://software-static.download.prss.microsoft.com/dbazure/26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
+            kb: KB5143899
+            title: '26H2 for x64'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Windows and its update
+        run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq qemu-system-x86 ovmf genisoimage imagemagick >/dev/null
+          sudo chmod 666 /dev/kvm
+          curl -sSfL --retry 3 -o /tmp/win.iso '${{ matrix.iso }}' &
+          python3 tests/vm/catalog.py '${{ matrix.kb }}' '${{ matrix.title }}' | grep -i '${{ matrix.kb }}'"\|$(echo '${{ matrix.kb }}' | tr A-Z a-z)" | head -1 | xargs curl -sSfL --retry 3 -o /tmp/update.msu
+          wait %1
+          git archive -o /tmp/repo.zip HEAD
+          ls -l /tmp/win.iso /tmp/update.msu
+      - name: Install, check, switch, uninstall
+        run: LIMIT=110 python3 tests/vm/run.py /tmp/win.iso /tmp/update.msu /tmp/repo.zip shots
+      - if: always()
+        run: for f in shots/*.jpg; do echo "IMG ${{ matrix.v }}-$(basename $f .jpg) $(base64 -w0 $f)"; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.v }}
+          path: shots

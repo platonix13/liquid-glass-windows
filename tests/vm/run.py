@@ -1,12 +1,13 @@
 """Installs Windows from an ISO in QEMU, runs guest.ps1 there and collects its log and screenshots.
 
-Usage: run.py <windows.iso> <repo.zip> <output folder>
+Usage: run.py <windows.iso> <update.msu> <repo.zip> <output folder>
 """
 import http.server, json, os, pathlib, shutil, socket, subprocess, sys, threading, time
 
-iso, repo, out = map(pathlib.Path, sys.argv[1:4])
+iso, update, repo, out = map(pathlib.Path, sys.argv[1:5])
 here = pathlib.Path(__file__).parent
 work = pathlib.Path('vm-work'); work.mkdir(exist_ok=True); out.mkdir(exist_ok=True)
+files = {'guest.ps1': here / 'guest.ps1', 'repo.zip': repo, 'update.msu': update}
 done = threading.Event(); lock = threading.Lock()
 
 
@@ -35,8 +36,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         kind, _, name = self.path.strip('/').partition('/')
         if kind == 'shot': shot(os.path.basename(name)); self.reply()
-        elif name == 'guest.ps1': self.reply((here / 'guest.ps1').read_bytes())
-        elif name == 'repo.zip': self.reply(repo.read_bytes())
+        elif (f := files.get(name)) and f.exists():
+            self.send_response(200); self.send_header('Content-Length', str(f.stat().st_size)); self.end_headers()
+            with open(f, 'rb') as src: shutil.copyfileobj(src, self.wfile, 1 << 20)
         else: self.send_error(404)
 
     def do_POST(self):
