@@ -7,7 +7,7 @@ import http.server, json, os, pathlib, shutil, socket, subprocess, sys, threadin
 iso, update, repo, out = map(pathlib.Path, sys.argv[1:5])
 here = pathlib.Path(__file__).parent
 work = pathlib.Path('vm-work'); work.mkdir(exist_ok=True); out.mkdir(exist_ok=True)
-files = {'guest.ps1': here / 'guest.ps1', 'repo.zip': repo, 'update.msu': update}
+files = {'guest.ps1': here / os.environ.get('GUEST', 'guest.ps1'), 'repo.zip': repo, 'update.msu': update}
 done = threading.Event(); lock = threading.Lock()
 
 

@@ -36,7 +36,8 @@ jobs:
           . .\scripts\common.ps1
           $wh = Get-WindhawkPaths
           $on = @(Get-ChildItem $wh.ModsKey | Where-Object { (Get-ItemProperty $_.PSPath).Disabled -eq 0 }).Count
-          if ($on -ne 4) { throw "mods switched on: $on, expected 4" }
+          $want = (Get-Content config\windhawk\mods.json -Raw | ConvertFrom-Json).mods.Count
+          if ($on -ne $want) { throw "mods switched on: $on, expected $want" }
           if (-not (Get-ExplorerBlurMicaDll)) { throw 'ExplorerBlurMica is not installed' }
           if (-not (Get-ScheduledTask LiquidGlassWindows)) { throw 'no scheduled task' }
 
@@ -88,7 +89,7 @@ jobs:
           . .\scripts\common.ps1
           $wh = Get-WindhawkPaths
           $left = @()
-          foreach ($id in 'windows-11-taskbar-styler', 'taskbar-dock-animation', 'windows-11-start-menu-styler', 'windows-11-notification-center-styler') {
+          foreach ($id in 'windows-11-taskbar-styler', 'taskbar-dock-animation', 'windows-11-start-menu-styler', 'windows-11-notification-center-styler', 'windows-11-file-explorer-styler') {
             if (Test-Path (Join-Path $wh.ModsKey $id)) { $left += "key $id" }
             if (Get-ChildItem $wh.ModsDir -Filter "$id*") { $left += "dll $id" }
           }
