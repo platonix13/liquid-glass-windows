@@ -56,10 +56,19 @@ function Get-Verified([string]$url, [string]$sha256, [string]$name) {
 
 function Start-Unelevated([string]$exe) { Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList "`"$exe`"" }
 
+function Warn([string]$text) { Write-Host "    $text" -ForegroundColor Yellow }
+
 $apps = Get-Content -LiteralPath (Join-Path $Repo 'config\apps.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $manifest = Get-Content -LiteralPath (Join-Path $Repo 'config\windhawk\mods.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 
 try {
+    # With another account's password in the admin prompt, the theme, the taskbar
+    # settings and the tray icon would go to that account.
+    $signedIn = (Get-CimInstance Win32_ComputerSystem).UserName
+    if ($signedIn -and $signedIn -ne "$env:USERDOMAIN\$env:USERNAME") {
+        Warn (L 'Running under another account: the theme and the tray icon will be set up for it, not for the signed-in user.' 'Установка идёт от другой учётной записи: тема и значок в трее настроятся для неё, а не для вошедшего пользователя.')
+    }
+
     # --- Windhawk ------------------------------------------------------------
     Step 'Windhawk'
     $wh = Get-WindhawkPaths
@@ -87,8 +96,9 @@ try {
         if (-not (Test-Path -LiteralPath $dst) -and (Test-Path -LiteralPath $src)) { Copy-Item -LiteralPath $src -Destination $dst }
     }
     $profileObj = $null
-    if (Test-Path -LiteralPath $wh.Profile) { $profileObj = Get-Content -LiteralPath $wh.Profile -Raw | ConvertFrom-Json }
+    if (Test-Path -LiteralPath $wh.Profile) { $profileObj = Get-Content -LiteralPath $wh.Profile -Raw -Encoding UTF8 | ConvertFrom-Json }
 
+    $explorerLibs = @()
     foreach ($mod in $manifest.mods) {
         $id = $mod.id; $key = Join-Path $wh.ModsKey $id
         $base = "https://mods.windhawk.net/mods/$id/$($mod.version)"
@@ -106,6 +116,7 @@ try {
             $lib = '{0}_{1}_{2}.dll' -f $id, $mod.version, (Get-Random -Minimum 100000 -Maximum 999999)
             Copy-Item -LiteralPath $file -Destination (Join-Path $wh.ModsDir $lib)
         }
+        if ($mod.include -eq 'explorer.exe') { $explorerLibs += $lib }
         $srcFile = Join-Path $wh.SourceDir "$id.wh.cpp"
         $srcText = $null
         if (Test-Path -LiteralPath $srcFile) { $srcText = [IO.File]::ReadAllText($srcFile) }
@@ -225,10 +236,21 @@ try {
     # Explorer and the shell hosts start again with every style loaded (no reboot needed).
     Step (L 'Restarting Explorer and the shell menus' 'Перезапуск Проводника и меню оболочки')
     Restart-Explorer
-    foreach ($n in 'StartMenuExperienceHost', 'ShellExperienceHost', 'SearchHost', 'ShellHost') {
-        Get-Process $n -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Stop-ShellHosts
+    # A freshly installed Windhawk may not be ready yet: make sure the mods really
+    # got into Explorer, and restart the service and the shell once if they did not.
+    $missing = Wait-ExplorerModules $explorerLibs
+    if ($missing) {
+        Warn (L 'the mods are not loaded yet, restarting Windhawk...' 'моды ещё не загрузились, перезапуск Windhawk...')
+        if ($svc = Get-Service Windhawk -ErrorAction SilentlyContinue) { $svc | Restart-Service -Force -ErrorAction SilentlyContinue }
+        Restart-Explorer
+        Stop-ShellHosts
+        $missing = Wait-ExplorerModules $explorerLibs
     }
-    Start-Sleep -Seconds 3
+    if ($missing) { Warn (L "Explorer did not load: $($missing -join ', '). Run check.cmd to see why." "Проводник не загрузил: $($missing -join ', '). Запустите check.cmd, он покажет причину.") }
+    else { Ok (L 'the taskbar mods are loaded' 'моды панели задач загружены') }
+    if (Test-EnergySaver) { Warn (L 'Energy saver is on: Windows switches transparency off until you turn it off.' 'Включена экономия энергии: пока она работает, Windows отключает прозрачность.') }
+    if ((Get-SmartAppControlState) -eq 1) { Warn (L 'Smart App Control is on and may block the mods or ExplorerBlurMica.' 'Включён Smart App Control («Интеллектуальное управление приложениями»): он может блокировать моды и ExplorerBlurMica.') }
     Start-ScheduledTask -TaskName 'LiquidGlassWindows'
     Ok (L 'done, tray icon started' 'готово, значок в трее запущен')
 

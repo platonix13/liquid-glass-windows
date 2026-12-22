@@ -84,7 +84,51 @@ function Set-ExplorerBlurMica([bool]$on, [string]$dll = (Get-ExplorerBlurMicaDll
 
 # Restarts Explorer (Windows starts it again by itself; started here only if it did not).
 function Restart-Explorer {
-    Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
-    for ($i = 0; $i -lt 20 -and -not (Get-Process explorer -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 250 }
+    $old = @(Get-Process explorer -ErrorAction SilentlyContinue)
+    $old | Stop-Process -Force -ErrorAction SilentlyContinue
+    # Wait for the old ones to go, or they would be taken for the new Explorer below.
+    if ($old) { $old | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue }
+    for ($i = 0; $i -lt 40 -and -not (Get-Process explorer -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 250 }
     if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process "$env:WINDIR\explorer.exe" }
+}
+
+# Closes the Start menu, search and flyout hosts; Windows starts them again when needed.
+function Stop-ShellHosts {
+    foreach ($n in 'StartMenuExperienceHost', 'ShellExperienceHost', 'SearchHost', 'ShellHost') {
+        Get-Process $n -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# File names of the modules loaded in the processes with this name (needs admin rights).
+function Get-LoadedModules([string]$process) {
+    @(Get-Process $process -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Modules } catch { } } | ForEach-Object { $_.ModuleName })
+}
+
+# Waits until Explorer has loaded all these DLLs. Returns the ones still missing.
+function Wait-ExplorerModules([string[]]$dlls, [int]$seconds = 20) {
+    $until = (Get-Date).AddSeconds($seconds)
+    do {
+        $loaded = Get-LoadedModules 'explorer'
+        $missing = @($dlls | Where-Object { $loaded -notcontains $_ })
+        if (-not $missing) { return }
+        Start-Sleep -Seconds 1
+    } while ((Get-Date) -lt $until)
+    return $missing
+}
+
+# Smart App Control: 0 off, 1 on, 2 evaluation, nothing when Windows does not have it.
+function Get-SmartAppControlState {
+    (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState
+}
+
+# Energy saver switches the transparency effects of Windows off.
+function Test-EnergySaver {
+    if (-not ('LiquidGlass.Power' -as [type])) {
+        Add-Type -Namespace LiquidGlass -Name Power -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct Status { public byte AcLine, BatteryFlag, BatteryPercent, SaverOn; public int LifeTime, FullLifeTime; }
+[DllImport("kernel32.dll")] static extern bool GetSystemPowerStatus(out Status s);
+public static bool SaverOn() { Status s; return GetSystemPowerStatus(out s) && s.SaverOn == 1; }
+'@
+    }
+    return [LiquidGlass.Power]::SaverOn()
 }

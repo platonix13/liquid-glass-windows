@@ -36,11 +36,6 @@ function Section([string]$name, [scriptblock]$body) {
 }
 function Get-Value([string]$path, [string]$name) { (Get-ItemProperty -LiteralPath $path -ErrorAction SilentlyContinue).$name }
 
-# File names of the modules loaded in every running process with this name.
-function Get-LoadedModules([string]$process) {
-    @(Get-Process $process -ErrorAction SilentlyContinue | ForEach-Object { $_.Modules } | ForEach-Object { $_.ModuleName })
-}
-
 Section 'Windows' {
     $cv = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
     Line 'INFO' "build $($cv.CurrentBuild).$($cv.UBR), $($cv.DisplayVersion), $($cv.EditionID), language $((Get-UICulture).Name)"
@@ -55,7 +50,7 @@ Section 'Windows' {
 }
 
 Section 'Things that can block the glass' {
-    $sac = Get-Value 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' 'VerifiedAndReputablePolicyState'
+    $sac = Get-SmartAppControlState
     $sacName = switch ($sac) { 0 { 'off' } 1 { 'ON' } 2 { 'evaluation' } default { 'not present' } }
     Test-Line ($sac -ne 1) "Smart App Control: $sacName (when on, it can block unsigned DLLs)" 'WARN'
     $blocked = @(Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-CodeIntegrity/Operational'; Id = 3033, 3077 } -MaxEvents 500 -ErrorAction SilentlyContinue |
@@ -63,13 +58,8 @@ Section 'Things that can block the glass' {
     Test-Line ($blocked.Count -eq 0) "DLLs blocked by Windows: $($blocked.Count)"
     $blocked | Select-Object -First 5 | ForEach-Object { Line 'INFO' "$($_.TimeCreated) $($_.Message -replace '\s+', ' ')" }
 
-    Add-Type -Namespace LiquidGlassCheck -Name Power -MemberDefinition @'
-[StructLayout(LayoutKind.Sequential)] public struct Status { public byte AcLine, BatteryFlag, BatteryPercent, SaverOn; public int LifeTime, FullLifeTime; }
-[DllImport("kernel32.dll")] public static extern bool GetSystemPowerStatus(out Status s);
-'@
-    $ps = New-Object LiquidGlassCheck.Power+Status
-    [void][LiquidGlassCheck.Power]::GetSystemPowerStatus([ref]$ps)
-    Test-Line ($ps.SaverOn -eq 0) "energy saver: $(if ($ps.SaverOn) { 'ON' } else { 'off' }), on mains: $(if ($ps.AcLine -eq 1) { 'yes' } else { 'no' }) (energy saver can switch transparency off)" 'WARN'
+    $saver = Test-EnergySaver
+    Test-Line (-not $saver) "energy saver: $(if ($saver) { 'ON' } else { 'off' }) (it switches transparency off)" 'WARN'
     $others = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(TranslucentTB|StartAllBack|Start11|ExplorerPatcher|MicaForEveryone|RoundedTB|YASB|SmartTaskbar)' } |
         ForEach-Object { $_.ProcessName } | Sort-Object -Unique)
     if (Test-Path -LiteralPath "$env:ProgramFiles\ExplorerPatcher") { $others += 'ExplorerPatcher (folder found)' }
@@ -119,9 +109,9 @@ Section 'Glass File Explorer' {
     Test-Line ((Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash -eq $apps.explorerBlurMica.dllSha256) 'ExplorerBlurMica.dll is in place and matches'
     Test-Line (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $dll) 'config.ini')) 'config.ini is next to it'
     $clsid = '{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}'
-    $server = Get-Value "HKLM:\SOFTWARE\Classes\CLSID\$clsid\InprocServer32" '(default)'
+    $server = Get-Value "Registry::HKEY_CLASSES_ROOT\CLSID\$clsid\InprocServer32" '(default)'
     Test-Line ($server -eq $dll) "registered in Windows: $(if ($server) { $server } else { 'no' })"
-    Test-Line (Test-Path -LiteralPath "HKLM:\SOFTWARE\Classes\Drive\shellex\FolderExtensions\$clsid") 'registered as a folder extension'
+    Test-Line (Test-Path -LiteralPath "Registry::HKEY_CLASSES_ROOT\Drive\shellex\FolderExtensions\$clsid") 'registered as a folder extension'
     Start-Process "$env:WINDIR\explorer.exe" -ArgumentList $env:WINDIR
     Start-Sleep -Seconds 5
     Test-Line ((Get-LoadedModules 'explorer') -contains 'ExplorerBlurMica.dll') 'loaded in explorer'

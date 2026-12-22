@@ -1,0 +1,64 @@
+name: Test install and uninstall
+
+# Installs everything on a throwaway Windows machine, checks it, then removes it.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/**', 'config/**', 'scripts/**', '*.cmd', '.github/workflows/test-install.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Machine
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          Get-Process explorer, StartMenuExperienceHost, ShellExperienceHost, ShellHost -ErrorAction SilentlyContinue | Format-Table Name, Id, SessionId
+          "this session: $((Get-Process -Id $PID).SessionId)"
+
+      - name: Install
+        run: |
+          cmd /c "install.cmd -NoPause -Lang en"
+          if ($LASTEXITCODE) { throw "install.cmd: $LASTEXITCODE" }
+
+      - name: Check
+        run: |
+          cmd /c "check.cmd -NoPause"
+          . .\scripts\common.ps1
+          $wh = Get-WindhawkPaths
+          $on = @(Get-ChildItem $wh.ModsKey | Where-Object { (Get-ItemProperty $_.PSPath).Disabled -eq 0 }).Count
+          if ($on -ne 4) { throw "mods switched on: $on, expected 4" }
+          if (-not (Get-ExplorerBlurMicaDll)) { throw 'ExplorerBlurMica is not installed' }
+          if (-not (Get-ScheduledTask LiquidGlassWindows)) { throw 'no scheduled task' }
+
+      - name: Install again
+        run: |
+          cmd /c "install.cmd -NoPause"
+          if ($LASTEXITCODE) { throw "install.cmd: $LASTEXITCODE" }
+
+      - name: Uninstall with the mods
+        run: |
+          cmd /c "uninstall.cmd -RemoveMods -NoPause"
+          if ($LASTEXITCODE) { throw "uninstall.cmd: $LASTEXITCODE" }
+          . .\scripts\common.ps1
+          $wh = Get-WindhawkPaths
+          $left = @()
+          foreach ($id in 'windows-11-taskbar-styler', 'taskbar-dock-animation', 'windows-11-start-menu-styler', 'windows-11-notification-center-styler') {
+            if (Test-Path (Join-Path $wh.ModsKey $id)) { $left += "key $id" }
+            if (Get-ChildItem $wh.ModsDir -Filter "$id*") { $left += "dll $id" }
+          }
+          if (Test-Path "$env:ProgramFiles\LiquidGlassWindows") { $left += 'program folder' }
+          if (Test-Path 'HKLM:\SOFTWARE\LiquidGlassWindows') { $left += 'state key' }
+          if (Get-ScheduledTask LiquidGlassWindows -ErrorAction SilentlyContinue) { $left += 'scheduled task' }
+          if (Test-Path 'Registry::HKEY_CLASSES_ROOT\CLSID\{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}') { $left += 'ExplorerBlurMica registration' }
+          if ($left) { throw "left behind: $($left -join ', ')" }
+          'nothing left behind'
