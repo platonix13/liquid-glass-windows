@@ -1,0 +1,14 @@
+name: Experiment 3
+on: { push: { paths: ['.github/workflows/experiment3.yml'] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for q in "2026-12 Cumulative Update Windows 11 x64" "2026-11 Cumulative Update Windows 11 version 23H2 x64" "KB5066793" "KB5044280" "KB5054156" "enablement package Windows 11" "version 26H2 x64" "version 26H1 x64"; do
+            echo "== $q"; python3 tests/vm/catalog.py "$q" | cut -c1-200 | head -14 || true; done
+          python3 tests/vm/catalog.py KB5066793 '22H2.*x64' || true
+          curl -sIL -m 20 -A 'Mozilla/5.0' -o /dev/null -w "CUR %{http_code} %header{content-length} %{url_effective}\n" 'https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us'
