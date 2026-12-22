@@ -57,11 +57,12 @@ try {
         Start-Sleep 2; Get-Process explorer | Stop-Process -Force; Start-Sleep 15; MinimizeAll
         Start-Process explorer.exe C:\Windows; Start-Sleep 8; Shot "$name-folder"
         Start-Process explorer.exe; Start-Sleep 8; Shot "$name-home"
-        Get-Process explorer | ForEach-Object { $_.Modules } | Where-Object ModuleName -match 'styler|BlurMica' | ForEach-Object { Say "$name $($_.ModuleName)" }
+        
     }
-    Variant 'A-both' $true 'default' $true 'block'
-    Variant 'B-styler' $true '' $false 'block'
-    Variant 'C-allow' $false 'default' $true 'allow'
-    Variant 'D-before' $false 'default' $true 'block'
+    foreach ($i in 1..3) {
+        Variant "A-both-$i" $true 'default' $true 'block'
+        Variant "D-before-$i" $false 'default' $true 'block'
+        Variant "E-accent-$i" $true 'acrylicblur' $false 'block'
+    }
 } catch { Say "GUEST FAILED: $_ $($_.ScriptStackTrace)" }
 Say 'GUEST DONE'

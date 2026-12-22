@@ -18,10 +18,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - v: 23H2
-            iso: https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/22631.2428.231001-0608.23H2_NI_RELEASE_SVC_REFRESH_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
-            kb: KB5136483
-            title: '23H2 for x64'
+          - v: 25H2
+            iso: https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26200.6584.250915-1905.25h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
+            kb: KB5143899
+            title: '25H2 for x64'
           - v: 26H2
             iso: https://software-static.download.prss.microsoft.com/dbazure/26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso
             kb: KB5143899
@@ -32,12 +32,16 @@ jobs:
         run: |
           sudo apt-get update -q >/dev/null; sudo apt-get install -yq qemu-system-x86 ovmf genisoimage imagemagick >/dev/null
           sudo chmod 666 /dev/kvm
-          curl -sSfL --retry 3 -o /tmp/win.iso '${{ matrix.iso }}' &
+          curl -sSfL --retry 5 --retry-all-errors -C - -o /tmp/win.iso '${{ matrix.iso }}' &
+          python3 tests/vm/catalog.py '${{ matrix.kb }}' '${{ matrix.title }}' | grep -i '${{ matrix.kb }}'"\|$(echo '${{ matrix.kb }}' | tr A-Z a-z)" | head -1 | xargs curl -sSfL --retry 5 --retry-all-errors -C - -o /tmp/update.msu
           wait %1
           git archive -o /tmp/repo.zip HEAD
-          ls -l /tmp/win.iso
+          ls -l /tmp/win.iso /tmp/update.msu
       - name: Install, check, switch, uninstall
-        run: GUEST=guest-exp.ps1 LIMIT=60 python3 tests/vm/run.py /tmp/win.iso /tmp/update.msu /tmp/repo.zip shots
+        run: |
+          # Windows setup itself sometimes fails to boot in the virtual machine: try once more.
+          run() { GUEST=guest-exp.ps1 LIMIT=60 python3 tests/vm/run.py /tmp/win.iso /tmp/update.msu /tmp/repo.zip shots; }
+          run || run
       - if: always()
         run: for f in shots/*.jpg; do echo "IMG ${{ matrix.v }}-$(basename $f .jpg) $(base64 -w0 $f)"; done
       - if: always()
