@@ -1,0 +1,32 @@
+name: Experiment
+on: { push: { paths: ['.github/workflows/experiment.yml'] } }
+permissions: { contents: read }
+jobs:
+  try:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { mode: [allow, block, block-nowinui] } }
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          $mode = '${{ matrix.mode }}'
+          $f = 'config\windhawk\settings\windows-11-taskbar-styler.json'
+          $t = [IO.File]::ReadAllText("$PWD\$f"); [IO.File]::WriteAllText("$PWD\$f", $t.Replace('"alert"', '"' + ($mode -split '-')[0] + '"'))
+          if ($mode -like '*nowinui') { $c = "$PWD\config\explorerblurmica\config.ini"; [IO.File]::WriteAllText($c, [IO.File]::ReadAllText($c).Replace('clearWinUIBg=true', 'clearWinUIBg=false')) }
+          cmd /c "install.cmd -NoPause -Lang en -KeepTaskbar"
+      - run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Shot($name) {
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $b.Size)
+            $m = New-Object IO.MemoryStream; $bmp.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+            "IMG ${{ matrix.mode }}-$name $([Convert]::ToBase64String($m.ToArray()))"
+          }
+          try { Set-DisplayResolution -Width 1280 -Height 800 -Force } catch { "$_" }
+          (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
+          Start-Process explorer.exe C:\Windows; Start-Sleep 7; Shot '1'
+          Start-Process explorer.exe C:\Users; Start-Process notepad; Start-Sleep 7; Shot '2'
+          (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
+          Get-Process explorer | Stop-Process -Force; Start-Sleep 12; Start-Process explorer.exe C:\Users; Start-Sleep 7; Shot '3'
