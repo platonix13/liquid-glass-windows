@@ -15,16 +15,6 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 . (Join-Path $Repo 'scripts\common.ps1')
 
-# Deletes a file or a folder. A DLL can stay in use for a few seconds, so it tries
-# again, and then says what is left instead of stopping the whole removal.
-function Remove-Files([string]$path) {
-    for ($i = 0; $i -lt 5 -and (Test-Path -LiteralPath $path); $i++) {
-        if ($i) { Start-Sleep -Seconds 2 }
-        Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction SilentlyContinue
-    }
-    if (Test-Path -LiteralPath $path) { Write-Host (L "still in use, delete it after a restart: $path" "ещё занято, удалите после перезагрузки: $path") -ForegroundColor Yellow }
-}
-
 try {
     $manifest = Get-Content -LiteralPath (Join-Path $Repo 'config\windhawk\mods.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $wh = Get-WindhawkPaths
@@ -45,7 +35,7 @@ try {
     Unregister-ScheduledTask -TaskName 'LiquidGlassWindows' -Confirm:$false -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Liquid Glass.lnk') -Force -ErrorAction SilentlyContinue
 
-    # Unregister the File Explorer glass, let Windhawk unload the mods, then restart
+    # Unregister ExplorerBlurMica (earlier versions installed it), let Windhawk unload the mods, then restart
     # the shell: after that no DLL is in use and all of them can be deleted.
     if (Set-ExplorerBlurMica $false) { Write-Host (L 'ExplorerBlurMica switched off' 'ExplorerBlurMica выключен') }
     Start-Sleep -Seconds 2

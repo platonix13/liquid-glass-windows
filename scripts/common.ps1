@@ -64,7 +64,8 @@ Remove-Variable saved
 
 function L([string]$en, [string]$ru) { if ($script:UiLang -eq 'ru') { $ru } else { $en } }
 
-# ExplorerBlurMica (glass File Explorer windows) lives in <InstallDir>\ExplorerBlurMica.
+# ExplorerBlurMica made File Explorer glass in earlier versions; now it is only removed.
+# It lives in <InstallDir>\ExplorerBlurMica.
 function Get-ExplorerBlurMicaDll {
     $dir = (Get-ItemProperty -LiteralPath $script:StateKey -ErrorAction SilentlyContinue).InstallDir
     if (-not $dir) { return $null }
@@ -80,6 +81,19 @@ function Set-ExplorerBlurMica([bool]$on, [string]$dll = (Get-ExplorerBlurMicaDll
     $p = Start-Process -FilePath "$env:WINDIR\System32\regsvr32.exe" -ArgumentList $a -Wait -PassThru -WindowStyle Hidden
     if ($p.ExitCode -ne 0) { throw "regsvr32 $($a -join ' ') -> $($p.ExitCode)" }
     return $true
+}
+
+# Is any copy of ExplorerBlurMica registered in Windows?
+function Test-ExplorerBlurMica { Test-Path -LiteralPath 'Registry::HKEY_CLASSES_ROOT\CLSID\{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}' }
+
+# Deletes a file or a folder. A DLL can stay in use for a few seconds, so it tries
+# again, and then says what is left instead of stopping.
+function Remove-Files([string]$path) {
+    for ($i = 0; $i -lt 5 -and (Test-Path -LiteralPath $path); $i++) {
+        if ($i) { Start-Sleep -Seconds 2 }
+        Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if (Test-Path -LiteralPath $path) { Write-Host (L "still in use, delete it after a restart: $path" "ещё занято, удалите после перезагрузки: $path") -ForegroundColor Yellow }
 }
 
 # Restarts Explorer (Windows starts it again by itself; started here only if it did not).

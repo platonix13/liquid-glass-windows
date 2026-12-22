@@ -1,5 +1,5 @@
 ﻿# Liquid Glass for Windows 11 - installer.
-# Installs Windhawk (when missing), the four Windhawk mods with their settings,
+# Installs Windhawk (when missing), the five Windhawk mods with their settings,
 # the dark look, and the tray icon that switches the mods on and off.
 # Safe to run again: it only brings things back to the state stored in the
 # config folder.
@@ -158,25 +158,12 @@ try {
     }
     if ($profileObj) { Write-Utf8NoBom $wh.Profile ($profileObj | ConvertTo-Json -Depth 10 -Compress) }
 
-    # --- ExplorerBlurMica: glass File Explorer windows --------------------------
-    Step (L 'File Explorer glass (ExplorerBlurMica)' 'Стеклянный Проводник (ExplorerBlurMica)')
-    $ebm = $apps.explorerBlurMica
-    $ebmDir = Join-Path $InstallDir 'ExplorerBlurMica'
-    $ebmDll = Join-Path $ebmDir 'ExplorerBlurMica.dll'
-    New-Item -ItemType Directory -Force -Path $ebmDir | Out-Null
-    if (-not ((Test-Path -LiteralPath $ebmDll) -and (Get-FileHash -LiteralPath $ebmDll -Algorithm SHA256).Hash -eq $ebm.dllSha256)) {
-        $zip = Get-Verified $ebm.url $ebm.sha256 'ExplorerBlurMica.zip'
-        $x = Join-Path $dl 'ExplorerBlurMica'
-        if (Test-Path -LiteralPath $x) { Remove-Item -LiteralPath $x -Recurse -Force }
-        Expand-Archive -LiteralPath $zip -DestinationPath $x -Force
-        $f = Get-ChildItem -LiteralPath $x -Recurse -Filter 'ExplorerBlurMica.dll' | Select-Object -First 1
-        if (-not $f -or (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash -ne $ebm.dllSha256) { throw (L "Checksum mismatch for $($ebm.url)" "Контрольная сумма не совпала: $($ebm.url)") }
-        Copy-Item -LiteralPath $f.FullName -Destination $ebmDll -Force
-    }
-    # The DLL reads config.ini from its own folder.
-    Copy-Item -LiteralPath (Join-Path $Repo 'config\explorerblurmica\config.ini') -Destination $ebmDir -Force
-    [void](Set-ExplorerBlurMica $true $ebmDll)
-    Ok (L "ExplorerBlurMica $($ebm.version)" "ExplorerBlurMica $($ebm.version)")
+    # --- ExplorerBlurMica from earlier versions --------------------------------
+    # File Explorer Styler replaces it: with both, the command bar turns black on
+    # current builds. Unregistered here, deleted once Explorer has restarted.
+    $oldEbm = Join-Path $InstallDir 'ExplorerBlurMica'
+    $oldDll = Join-Path $oldEbm 'ExplorerBlurMica.dll'
+    if (Test-Path -LiteralPath $oldDll) { [void](Set-ExplorerBlurMica $false $oldDll) }
 
     # --- Windows look --------------------------------------------------------
     Step (L 'Windows settings' 'Настройки Windows')
@@ -248,9 +235,11 @@ try {
         $missing = Wait-ExplorerModules $explorerLibs
     }
     if ($missing) { Warn (L "Explorer did not load: $($missing -join ', '). Run check.cmd to see why." "Проводник не загрузил: $($missing -join ', '). Запустите check.cmd, он покажет причину.") }
-    else { Ok (L 'the taskbar mods are loaded' 'моды панели задач загружены') }
+    else { Ok (L 'the Explorer mods are loaded' 'моды Проводника загружены') }
+    if (Test-Path -LiteralPath $oldEbm) { Remove-Files $oldEbm }
+    if (Test-ExplorerBlurMica) { Warn (L 'Another copy of ExplorerBlurMica is registered: remove it, or File Explorer can get a black command bar.' 'Зарегистрирована другая копия ExplorerBlurMica: удалите её, иначе панель команд Проводника может стать чёрной.') }
     if (Test-EnergySaver) { Warn (L 'Energy saver is on: Windows switches transparency off until you turn it off.' 'Включена экономия энергии: пока она работает, Windows отключает прозрачность.') }
-    if ((Get-SmartAppControlState) -eq 1) { Warn (L 'Smart App Control is on and may block the mods or ExplorerBlurMica.' 'Включён Smart App Control («Интеллектуальное управление приложениями»): он может блокировать моды и ExplorerBlurMica.') }
+    if ((Get-SmartAppControlState) -eq 1) { Warn (L 'Smart App Control is on and may block the mods.' 'Включён Smart App Control («Интеллектуальное управление приложениями»): он может блокировать моды.') }
     Start-ScheduledTask -TaskName 'LiquidGlassWindows'
     Ok (L 'done, tray icon started' 'готово, значок в трее запущен')
 

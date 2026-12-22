@@ -38,7 +38,7 @@ jobs:
           $on = @(Get-ChildItem $wh.ModsKey | Where-Object { (Get-ItemProperty $_.PSPath).Disabled -eq 0 }).Count
           $want = (Get-Content config\windhawk\mods.json -Raw | ConvertFrom-Json).mods.Count
           if ($on -ne $want) { throw "mods switched on: $on, expected $want" }
-          if (-not (Get-ExplorerBlurMicaDll)) { throw 'ExplorerBlurMica is not installed' }
+          if (Get-ExplorerBlurMicaDll) { throw 'ExplorerBlurMica from an earlier version is still there' }
           if (-not (Get-ScheduledTask LiquidGlassWindows)) { throw 'no scheduled task' }
 
       - name: Screenshots
@@ -99,3 +99,19 @@ jobs:
           if (Test-Path 'Registry::HKEY_CLASSES_ROOT\CLSID\{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}') { $left += 'ExplorerBlurMica registration' }
           if ($left) { throw "left behind: $($left -join ', ')" }
           'nothing left behind'
+
+      - uses: actions/checkout@v4
+        with:
+          ref: fd230de528238a98c82fac56b73c99ad0e2da56c   # the last version that installed ExplorerBlurMica
+          path: old
+
+      - name: Update from the version with ExplorerBlurMica
+        run: |
+          cmd /c "old\install.cmd -NoPause -Lang en -KeepTaskbar"
+          if ($LASTEXITCODE) { throw "old install.cmd: $LASTEXITCODE" }
+          . .\scripts\common.ps1
+          if (-not (Test-ExplorerBlurMica)) { throw 'the old version did not register ExplorerBlurMica' }
+          cmd /c "install.cmd -NoPause -Lang en -KeepTaskbar"
+          if ($LASTEXITCODE) { throw "install.cmd: $LASTEXITCODE" }
+          if ((Test-ExplorerBlurMica) -or (Get-ExplorerBlurMicaDll)) { throw 'ExplorerBlurMica is still there' }
+          cmd /c "check.cmd -NoPause"

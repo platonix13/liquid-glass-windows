@@ -5,7 +5,7 @@
 # Reading HKLM needs no admin rights.
 param(
     [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
-    [string[]]$ModIds = @('windows-11-taskbar-styler','taskbar-dock-animation','windows-11-start-menu-styler','windows-11-notification-center-styler')
+    [string[]]$ModIds = @('windows-11-taskbar-styler','taskbar-dock-animation','windows-11-start-menu-styler','windows-11-notification-center-styler','windows-11-file-explorer-styler')
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $RepoRoot 'scripts\common.ps1')

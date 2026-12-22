@@ -2,7 +2,7 @@
     {
         "name":  "backgroundTranslucentEffect",
         "kind":  "String",
-        "value":  "default"
+        "value":  "acrylicblur"
     },
     {
         "name":  "backgroundTranslucentEffectRegion",

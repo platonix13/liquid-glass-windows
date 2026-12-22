@@ -3,7 +3,8 @@ $h = 'http://10.0.2.2:8000'
 $ProgressPreference = 'SilentlyContinue'
 function Say($t) { Invoke-RestMethod "$h/log" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes(($t | Out-String))) | Out-Null }
 function Shot($name) { Invoke-RestMethod "$h/shot/$name" | Out-Null }
-Add-Type -Namespace T -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);'
+Add-Type -Namespace T -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);'
+function Click($x, $y) { [void][T.Keys]::SetCursorPos($x, $y); foreach ($f in 2, 4) { [T.Keys]::mouse_event($f, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 100 } }
 function WinKey([byte]$with = 0) {
     [T.Keys]::keybd_event(0x5B, 0, 0, [UIntPtr]::Zero)
     if ($with) { [T.Keys]::keybd_event($with, 0, 0, [UIntPtr]::Zero); [T.Keys]::keybd_event($with, 0, 2, [UIntPtr]::Zero) }
@@ -13,9 +14,12 @@ function MinimizeAll { (New-Object -ComObject Shell.Application).MinimizeAll(); 
 function Look($prefix) {
     MinimizeAll
     Start-Process explorer.exe C:\Windows; Start-Sleep 8; Shot "$prefix-explorer"
+    Start-Process explorer.exe; Start-Sleep 6; Shot "$prefix-explorer-home"
     WinKey; Start-Sleep 5; Shot "$prefix-start"; WinKey; Start-Sleep 2
     WinKey 0x41; Start-Sleep 5; Shot "$prefix-quick"; WinKey 0x41; Start-Sleep 2
-    WinKey 0x4E; Start-Sleep 5; Shot "$prefix-calendar"; WinKey 0x4E; Start-Sleep 2
+    WinKey 0x4E; Start-Sleep 5; Shot "$prefix-calendar"
+    Click 1558 753; Start-Sleep 3; Shot "$prefix-calendar-open"   # the arrow that unfolds the month (1600x900)
+    WinKey 0x4E; Start-Sleep 2
 }
 # First sign-in: bring Windows up to date, then continue here after a restart.
 if (-not (Test-Path C:\prepared)) {

@@ -1,6 +1,6 @@
 ﻿# Checks a Liquid Glass installation and writes a text report to the desktop.
-# Changes nothing in Windows; it only opens one File Explorer window, because
-# ExplorerBlurMica is loaded when such a window opens. The user name and the
+# Changes nothing in Windows; it only opens one File Explorer window, because the
+# glass is drawn there. The user name and the
 # computer name are cut out of the report.
 param([switch]$NoPause)
 $Repo = Split-Path -Parent $PSScriptRoot
@@ -104,18 +104,10 @@ Section 'Windhawk and mods' {
 }
 
 Section 'Glass File Explorer' {
-    $dll = Get-ExplorerBlurMicaDll
-    if (-not $dll) { Line 'FAIL' 'ExplorerBlurMica is not installed'; return }
-    $apps = Get-Content -LiteralPath (Join-Path $Repo 'config\apps.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    Test-Line ((Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash -eq $apps.explorerBlurMica.dllSha256) 'ExplorerBlurMica.dll is in place and matches'
-    Test-Line (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $dll) 'config.ini')) 'config.ini is next to it'
-    $clsid = '{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}'
-    $server = Get-Value "Registry::HKEY_CLASSES_ROOT\CLSID\$clsid\InprocServer32" '(default)'
-    Test-Line ($server -eq $dll) "registered in Windows: $(if ($server) { $server } else { 'no' })"
-    Test-Line (Test-Path -LiteralPath "Registry::HKEY_CLASSES_ROOT\Drive\shellex\FolderExtensions\$clsid") 'registered as a folder extension'
+    Test-Line (-not (Test-ExplorerBlurMica)) 'no ExplorerBlurMica (it makes the command bar black on current builds)' 'WARN'
     Start-Process "$env:WINDIR\explorer.exe" -ArgumentList $env:WINDIR
     Start-Sleep -Seconds 5
-    Test-Line ((Get-LoadedModules 'explorer') -contains 'ExplorerBlurMica.dll') 'loaded in explorer'
+    Test-Line ([bool]((Get-LoadedModules 'explorer') -match '^windows-11-file-explorer-styler')) 'loaded in explorer'
 }
 
 Section 'Tray icon' {
