@@ -54,8 +54,9 @@ Section 'Things that can block the glass' {
     $sacName = switch ($sac) { 0 { 'off' } 1 { 'ON' } 2 { 'evaluation' } default { 'not present' } }
     Test-Line ($sac -ne 1) "Smart App Control: $sacName (when on, it can block unsigned DLLs)" 'WARN'
     $blocked = @(Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-CodeIntegrity/Operational'; Id = 3033, 3077 } -MaxEvents 500 -ErrorAction SilentlyContinue |
-        Where-Object { $_.Message -match 'Windhawk|ExplorerBlurMica' })
-    Test-Line ($blocked.Count -eq 0) "DLLs blocked by Windows: $($blocked.Count)"
+        # Only the shell matters: protected system services always refuse foreign DLLs.
+        Where-Object { $_.Message -match 'Windhawk|ExplorerBlurMica' -and $_.Message -match '\\(explorer|StartMenuExperienceHost|SearchHost|ShellExperienceHost|ShellHost|regsvr32)\.exe' })
+    Test-Line ($blocked.Count -eq 0) "DLLs blocked by Windows in the shell: $($blocked.Count)"
     $blocked | Select-Object -First 5 | ForEach-Object { Line 'INFO' "$($_.TimeCreated) $($_.Message -replace '\s+', ' ')" }
 
     $saver = Test-EnergySaver
