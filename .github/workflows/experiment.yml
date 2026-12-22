@@ -1,0 +1,21 @@
+name: Experiment
+on: { push: { paths: ['.github/workflows/experiment.yml'] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          ls -l /dev/kvm; nproc; free -g | head -2; df -h / /mnt
+          b=https://software-static.download.prss.microsoft.com
+          for u in \
+           $b/sg/download/888969d5-f34g-4e03-ac9d-1f9786c66749/22000.318.211104-1236.co_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso \
+           $b/dbazure/988969d5-f34g-4e03-ac9d-1f9786c66751/22621.525.220925-0207.ni_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso \
+           $b/dbazure/988969d5-f34g-4e03-ac9d-1f9786c66749/22631.2428.231001-0608.23H2_NI_RELEASE_SVC_REFRESH_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso \
+           $b/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/22631.2428.231001-0608.23H2_NI_RELEASE_SVC_REFRESH_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso \
+           $b/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26100.1742.240906-0331.ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso ; do
+            curl -sIL -m 20 -o /dev/null -w "%{http_code} %header{content-length} ${u##*/}\n" "$u"; done
+          for p in download-windows-11-enterprise download-windows-11-iot-enterprise-ltsc-eval; do echo "== $p"
+          curl -sL -m 30 -A 'Mozilla/5.0' https://www.microsoft.com/en-us/evalcenter/$p | grep -oE 'https://go.microsoft.com/fwlink/[^"]*(1033|en-us)[^"]*' | sed 's/&amp;/\&/g' | sort -u | while read l; do
+            curl -sIL -m 20 -o /dev/null -w "%{http_code} %header{content-length} %{url_effective}\n" "$l"; done; done
