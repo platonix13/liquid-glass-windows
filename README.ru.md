@@ -68,6 +68,10 @@
 
 Моды берутся готовыми сборками с официального сервера Windhawk — теми же файлами, которые ставит сам Windhawk. Настройки лежат в `config/windhawk/settings`. ExplorerBlurMica ставится в `C:\Program Files\LiquidGlassWindows\ExplorerBlurMica` с настройками из `config/explorerblurmica/config.ini`.
 
+## Проверка
+
+Если что-то выглядит не так, запустите **`check.cmd`**. Он ничего не меняет, открывает одно окно Проводника и сохраняет на рабочий стол отчёт `LiquidGlass-check.txt` без имени пользователя и компьютера: сборка Windows, загружены ли моды, что может мешать.
+
 ## Удаление
 
 Запустите **`uninstall.cmd`**. Он выключит моды, удалит ExplorerBlurMica (Проводник один раз перезапустится), значок, задачу и ярлык.

@@ -68,6 +68,10 @@ The icon starts at sign-in through the `LiquidGlassWindows` scheduled task with 
 
 The mods are the prebuilt files from the official Windhawk server, the same ones Windhawk installs itself. Their settings are in `config/windhawk/settings`. ExplorerBlurMica goes to `C:\Program Files\LiquidGlassWindows\ExplorerBlurMica` with the settings from `config/explorerblurmica/config.ini`.
 
+## Troubleshooting
+
+If something looks wrong, run **`check.cmd`**. It changes nothing, opens one File Explorer window and saves `LiquidGlass-check.txt` to the desktop, without the user and computer names: the Windows build, whether the mods are loaded, and what may get in the way.
+
 ## Uninstall
 
 Run **`uninstall.cmd`**. It switches the mods off, removes ExplorerBlurMica (Explorer restarts once), the icon, the scheduled task and the Start menu entry.
