@@ -63,15 +63,6 @@ jobs:
           WinKey; Start-Sleep 4; Shot 'start'; WinKey; Start-Sleep 1
           WinKey 0x41; Start-Sleep 4; Shot 'quick-settings'; WinKey 0x41
 
-      - name: Screenshots in the log
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          foreach ($f in Get-ChildItem shots) {
-            $i = [Drawing.Image]::FromFile($f.FullName); $m = New-Object IO.MemoryStream
-            $i.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
-            "IMG $($f.BaseName) $([Convert]::ToBase64String($m.ToArray()))"
-          }
-
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
