@@ -21,7 +21,7 @@ for (let i = 0; !app; i++) {
         for (const f of p.frames())
             if (await f.getByText('Explore', { exact: true }).count().catch(() => 0)) { page = p; app = f; }
     if (!app && i > 60) {
-        for (const p of windhawk.windows()) console.log(p.url(), p.frames().map(f => f.url()));
+        for (const p of windhawk.windows()) { console.log(p.url(), p.frames().map(f => f.url())); await p.screenshot({ path: path.join(shots, `failed-${p.url().length}.png`), timeout: 9000 }).catch(() => {}); }
         throw new Error('the Windhawk page did not open');
     }
     await wait(1000);

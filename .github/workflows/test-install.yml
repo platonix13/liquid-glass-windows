@@ -217,6 +217,13 @@ jobs:
         run: |
           New-Item -ItemType Directory shots, ui -Force | Out-Null
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+          # The first start prepares the settings of the window.
+          Start-Process "$env:ProgramFiles\Windhawk\windhawk.exe"
+          for ($i = 0; $i -lt 30 -and -not (Get-Process VSCodium -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          Start-Sleep 20
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bmp = New-Object Drawing.Bitmap 1920, 1080; [Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size); $bmp.Save("$PWD\shots\windhawk-first.png")
+          Get-Process VSCodium | Stop-Process -Force; Start-Sleep 2
           Copy-Item tests\windhawk-ui.mjs ui
           Push-Location ui; npm init -y | Out-Null; npm i playwright-core@1 --no-audit --no-fund
           node windhawk-ui.mjs "$env:ProgramFiles\Windhawk" "$env:GITHUB_WORKSPACE\config" "$env:GITHUB_WORKSPACE\shots"
