@@ -14,6 +14,9 @@ namespace LiquidGlass
         [DllImport("dwmapi.dll")]
         public static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        public static extern int SetWindowTheme(IntPtr window, string app, string ids);
+
         [StructLayout(LayoutKind.Sequential)]
         struct PowerStatus { public byte AcLine, BatteryFlag, BatteryPercent, SaverOn; public int LifeTime, FullLifeTime; }
         [DllImport("kernel32.dll")]

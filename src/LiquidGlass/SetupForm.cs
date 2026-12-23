@@ -143,6 +143,7 @@ namespace LiquidGlass
             var step = Say("", 66, 24, true);
             var bar = Add(new ProgressBar { Style = ProgressBarStyle.Marquee, MarqueeAnimationSpeed = 25 }, 30, 98, 500, 8);
             var log = Add(new TextBox { Multiline = true, ReadOnly = true, WordWrap = true, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.None, BackColor = Box, ForeColor = Fore, Font = new Font("Segoe UI", 9.5f), TabStop = false }, 30, 124, 500, 240);
+            Native.SetWindowTheme(log.Handle, "DarkMode_Explorer", null);   // dark scroll bar
 
             var r = new WindowReporter(this, step, bar, log);
             busy = true;
