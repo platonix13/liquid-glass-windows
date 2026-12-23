@@ -64,6 +64,8 @@ For those who do not want to run the installer. You run nothing from this reposi
 3. Open [LiquidGlass.reg](manual/LiquidGlass.reg), press **Download raw file** and open the downloaded file. Windows asks for administrator rights and warns about changing the registry: agree. You can read the file in Notepad first, it has only the settings of the mods and of the dark theme.
 4. Sign out of Windows and sign in again.
 
+Windhawk installs the latest versions of the mods. They were checked on 23 December 2026: Dock Animation 1.9.3 and Start Menu Styler 1.8 are newer than in the installer and look the same.
+
 Compared with the installer there is no tray icon (switch the mods off and on in Windhawk), and the taskbar does not hide by itself (Settings → Personalization → Taskbar → Taskbar behaviors).
 
 <details>
