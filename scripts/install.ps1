@@ -49,7 +49,15 @@ function Ok([string]$text) { Write-Host "    $text" -ForegroundColor Green }
 function Get-Verified([string]$url, [string]$sha256, [string]$name) {
     $out = Join-Path $dl $name
     if (-not ((Test-Path -LiteralPath $out) -and (Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash -eq $sha256)) {
-        Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing
+        # A server can fail for a moment: three attempts before giving up.
+        for ($i = 1; ; $i++) {
+            try { Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing; break }
+            catch {
+                if ($i -ge 3) { throw (L "Could not download $url. $($_.Exception.Message)" "Не удалось скачать $url. $($_.Exception.Message)") }
+                Warn (L 'the download failed, trying again...' 'не удалось скачать, пробую ещё раз...')
+                Start-Sleep -Seconds (5 * $i)
+            }
+        }
     }
     $got = (Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash
     if ($sha256 -and $got -ne $sha256) { Remove-Item -LiteralPath $out -Force; throw (L "Checksum mismatch for $url" "Контрольная сумма не совпала: $url") }
