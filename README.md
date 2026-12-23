@@ -92,7 +92,8 @@ The script updates the `config` folder; then commit the changes.
 ## Requirements
 
 - Windows 11 x64.
-- Tested on build 26300, 3840×2160 at 200% scaling. On other builds the taskbar layout of the Taskbar Styler theme may differ a little.
+- The latest Windows updates. Tested on clean Windows 11 in a virtual machine (install, switch off and on, uninstall): 22H2 (22621.6060), 23H2 (22631.7714), 24H2 (26100.10253), 25H2 (26200.10253), 26H2 (26300.10253).
+- On 21H2, and on 22H2 without updates, the taskbar stays plain, without the dock. 26H1 has not been tested.
 - Internet access during installation.
 
 ## Layout
