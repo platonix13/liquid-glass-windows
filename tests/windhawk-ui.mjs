@@ -28,7 +28,28 @@ for (let i = 0; !app; i++) {
 }
 const shot = name => page.screenshot({ path: path.join(shots, `windhawk-${name}.png`) });
 let clicks = 0;
-const click = async l => { await l.click({ timeout: 60000 }); clicks++; };
+// Playwright's own click() fails inside this old webview, so the page finds and presses things itself.
+// Waits for a visible element with exactly this text (or label) and runs "act" on it.
+async function on(selector, text, act, value, last = false) {
+    for (let i = 0; i < 240; i++) {
+        const done = await app.evaluate(([selector, text, act, value, last]) => {
+            const all = [...document.querySelectorAll(selector)].filter(e => e.getClientRects().length && !e.disabled && (text === null || e.textContent.trim() === text));
+            const e = last ? all.at(-1) : all[0];
+            if (!e) return false;
+            if (act === 'click') e.click();
+            if (act === 'fill') {
+                Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value').set.call(e, value);
+                e.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            return true;
+        }, [selector, text, act, value, last]);
+        if (done) { if (act === 'click') clicks++; await wait(700); return; }
+        await wait(500);
+    }
+    await shot('failed');
+    throw new Error(`not found: ${selector} "${text}"; buttons: ` + await app.evaluate(() => [...document.querySelectorAll('button')].map(b => b.textContent.trim()).join(' | ')));
+}
+const click = (text, selector = 'button', last) => on(selector, text, 'click', null, last);
 const go = hash => app.evaluate(h => { location.hash = h; }, hash);
 
 const mods = JSON.parse(fs.readFileSync(path.join(config, 'windhawk', 'mods.json'), 'utf8')).mods;
@@ -36,16 +57,15 @@ const titles = { 'windows-11-taskbar-styler': 'Windows 11 Taskbar Styler', 'task
     'windows-11-notification-center-styler': 'Windows 11 Notification Center Styler', 'windows-11-file-explorer-styler': 'Windows 11 File Explorer Styler' };
 for (const { id } of mods) {
     await go('#/');
-    await click(app.getByText('Explore', { exact: true }).first());
-    const search = app.locator('input[type=text]:visible').first();
-    await search.fill(titles[id], { timeout: 60000 });
+    await click('Explore', 'button, a');
+    await on('input[type=text]', null, 'fill', titles[id]);
     await wait(1500);
     if (id === mods[0].id) await shot('search');
-    await click(app.getByRole('button', { name: 'Details' }).first());
-    await app.getByText(id, { exact: true }).first().waitFor({ timeout: 30000 });   // the right mod is open
-    await click(app.getByRole('button', { name: 'Install', exact: true }).first());
-    await click(app.getByRole('button', { name: 'Accept Risk and Install' }));
-    await app.getByRole('button', { name: /^(Disable|Remove)$/ }).first().waitFor({ timeout: 120000 });
+    await click('Details');
+    if (!(await app.evaluate(() => location.hash)).endsWith('/' + id)) throw new Error('another mod was opened: ' + await app.evaluate(() => location.hash));
+    await click('Install');
+    await click('Accept Risk and Install');
+    await on('button', 'Remove', 'wait');
     if (id === mods[0].id) await shot('installed');
     console.log(`installed ${id}, ${clicks} clicks so far`);
 }
@@ -53,11 +73,10 @@ for (const { id } of mods) {
 const { id } = mods[0];
 await go('#/mods/local/' + id);
 await wait(1500);
-await click(app.getByText('Advanced', { exact: true }).last());
-const box = app.locator('textarea:visible').first();
-await box.fill(fs.readFileSync(path.join(config, 'windhawk', 'settings', id + '.json'), 'utf8'), { timeout: 30000 });
+await click('Advanced', '[role=tab], .ant-tabs-tab, .ant-card-head *', true);
+await on('textarea', null, 'fill', fs.readFileSync(path.join(config, 'windhawk', 'settings', id + '.json'), 'utf8'));
 await shot('advanced');
-await click(app.getByRole('button', { name: 'Save', exact: true }).first());
+await click('Save');
 await wait(2000);
 console.log(`pasted the settings of ${id}`);
 process.exit(0);
