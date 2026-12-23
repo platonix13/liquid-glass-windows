@@ -115,6 +115,11 @@ try {
     $explorerLibs = @()
     foreach ($mod in $manifest.mods) {
         $id = $mod.id; $key = Join-Path $wh.ModsKey $id
+        if (-not (Test-ModSupported $mod)) {
+            if (Test-Path -LiteralPath $key) { New-ItemProperty -LiteralPath $key -Name Disabled -PropertyType DWord -Value 1 -Force | Out-Null; Update-ModStamp $key }
+            Warn (L "${id}: skipped, needs Windows 11 22H2 or newer" "${id}: пропущен, нужна Windows 11 22H2 или новее")
+            continue
+        }
         $base = "https://mods.windhawk.net/mods/$id/$($mod.version)"
         # Library: reuse the installed file when it is exactly this version.
         $lib = $null
@@ -250,7 +255,7 @@ try {
         $missing = Wait-ExplorerModules $explorerLibs
     }
     if ($missing) { Warn (L "Explorer did not load: $($missing -join ', '). Run check.cmd to see why." "Проводник не загрузил: $($missing -join ', '). Запустите check.cmd, он покажет причину.") }
-    else { Ok (L 'the Explorer mods are loaded' 'моды Проводника загружены') }
+    elseif ($explorerLibs) { Ok (L 'the Explorer mods are loaded' 'моды Проводника загружены') }
     if (Test-Path -LiteralPath $oldEbm) { Remove-Files $oldEbm }
     if (Test-ExplorerBlurMica) { Warn (L 'Another copy of ExplorerBlurMica is registered: remove it, or File Explorer can get a black command bar.' 'Зарегистрирована другая копия ExplorerBlurMica: удалите её, иначе панель команд Проводника может стать чёрной.') }
     if (Test-EnergySaver) { Warn (L 'Energy saver is on: Windows switches transparency off until you turn it off.' 'Включена экономия энергии: пока она работает, Windows отключает прозрачность.') }

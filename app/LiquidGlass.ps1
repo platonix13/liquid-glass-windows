@@ -13,7 +13,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 
 function Get-Manifest {
     $mods = (Get-Content -LiteralPath (Join-Path $Root 'config\windhawk\mods.json') -Raw -Encoding UTF8 | ConvertFrom-Json).mods
-    [pscustomobject]@{ ModIds = @($mods | ForEach-Object { $_.id }) }
+    [pscustomobject]@{ ModIds = @($mods | Where-Object { Test-ModSupported $_ } | ForEach-Object { $_.id }) }
 }
 
 function Get-LiquidGlassState {

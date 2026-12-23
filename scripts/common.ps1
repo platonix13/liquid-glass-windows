@@ -113,6 +113,10 @@ function Restart-WindhawkService {
     } catch { }
 }
 
+# Can this mod work on this Windows? On 21H2 (build 22000) the taskbar mods can hide the
+# app buttons, and File Explorer does not get any glass.
+function Test-ModSupported($mod) { -not $mod.minBuild -or [Environment]::OSVersion.Version.Build -ge $mod.minBuild }
+
 # Is any copy of ExplorerBlurMica registered in Windows?
 function Test-ExplorerBlurMica { Test-Path -LiteralPath 'Registry::HKEY_CLASSES_ROOT\CLSID\{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}' }
 

@@ -93,7 +93,7 @@ The script updates the `config` folder; then commit the changes.
 
 - Windows 11 x64.
 - The latest Windows updates. Tested on clean Windows 11 in a virtual machine (install, switch off and on, uninstall): 22H2 (22621.6060), 23H2 (22631.7714), 24H2 (26100.10253), 25H2 (26200.10253), 26H2 (26300.10253).
-- On 21H2, and on 22H2 without updates, the taskbar stays plain, without the dock. 26H1 has not been tested.
+- On 21H2 only Start, Quick Settings, notifications and the calendar are glass: the taskbar and File Explorer stay plain. 22H2 without updates has no dock. 26H1 has not been tested.
 - Internet access during installation.
 
 ## Layout

@@ -89,6 +89,7 @@ Section 'Windhawk and mods' {
     $manifest = Get-Content -LiteralPath (Join-Path $Repo 'config\windhawk\mods.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     foreach ($mod in $manifest.mods) {
         $key = Join-Path $wh.ModsKey $mod.id
+        if (-not (Test-ModSupported $mod)) { Line 'INFO' "$($mod.id): not used, needs Windows 11 22H2 or newer"; continue }
         if (-not (Test-Path -LiteralPath $key)) { Line 'FAIL' "$($mod.id): not installed"; continue }
         $k = Get-ItemProperty -LiteralPath $key
         $lib = Join-Path $wh.ModsDir ([string]$k.LibraryFileName)
@@ -106,6 +107,7 @@ Section 'Windhawk and mods' {
 
 Section 'Glass File Explorer' {
     Test-Line (-not (Test-ExplorerBlurMica)) 'no ExplorerBlurMica (it makes the command bar black on current builds)' 'WARN'
+    if ([Environment]::OSVersion.Version.Build -lt 22621) { Line 'INFO' 'File Explorer stays plain before Windows 11 22H2'; return }
     Start-Process "$env:WINDIR\explorer.exe" -ArgumentList $env:WINDIR
     Start-Sleep -Seconds 5
     Test-Line ([bool]((Get-LoadedModules 'explorer') -match '^windows-11-file-explorer-styler')) 'loaded in explorer'
