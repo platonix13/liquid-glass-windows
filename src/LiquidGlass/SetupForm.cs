@@ -21,7 +21,7 @@ namespace LiquidGlass
         public SetupForm(Options options)
         {
             o = options;
-            using (var g = CreateGraphics()) scale = g.DpiX / 96f;
+            using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
             AutoScaleMode = AutoScaleMode.None;
             Text = "Liquid Glass";
             Icon = Icon.ExtractAssociatedIcon(Program.ExePath);

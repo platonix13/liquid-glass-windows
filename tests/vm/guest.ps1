@@ -1,6 +1,8 @@
 # Runs inside the test machine, with admin rights, in the session of the signed-in user.
 $h = 'http://10.0.2.2:8000'
 $ProgressPreference = 'SilentlyContinue'
+# One release runs at 150% scale, to see the setup window there too.
+$scale = 1; if ([Environment]::OSVersion.Version.Build -eq 26200) { $scale = 1.5 }
 function Say($t) { Invoke-RestMethod "$h/log" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes(($t | Out-String))) | Out-Null }
 function Shot($name) { Invoke-RestMethod "$h/shot/$name" | Out-Null }
 Add-Type -Namespace T -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);'
@@ -18,7 +20,7 @@ function Look($prefix) {
     WinKey; Start-Sleep 5; Shot "$prefix-start"; WinKey; Start-Sleep 2
     WinKey 0x41; Start-Sleep 5; Shot "$prefix-quick"; WinKey 0x41; Start-Sleep 2
     WinKey 0x4E; Start-Sleep 5; Shot "$prefix-calendar"
-    Click 1558 753; Start-Sleep 3; Shot "$prefix-calendar-open"   # the arrow that unfolds the month (1600x900)
+    Click (1600 - 42 * $scale) (900 - 147 * $scale); Start-Sleep 3; Shot "$prefix-calendar-open"   # the arrow that unfolds the month (1600x900)
     WinKey 0x4E; Start-Sleep 2
 }
 # First sign-in: bring Windows up to date, then continue here after a restart.
@@ -26,6 +28,10 @@ if (-not (Test-Path C:\prepared)) {
     New-Item C:\prepared | Out-Null
     Say 'signed in'
     powercfg /change monitor-timeout-ac 0
+    if ($scale -ne 1) {
+        New-ItemProperty 'HKCU:\Control Panel\Desktop' -Name LogPixels -Value (96 * $scale) -PropertyType DWord -Force | Out-Null
+        New-ItemProperty 'HKCU:\Control Panel\Desktop' -Name Win8DpiScaling -Value 1 -PropertyType DWord -Force | Out-Null
+    }
     New-Item HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Force | New-ItemProperty -Name NoAutoUpdate -Value 1 -PropertyType DWord | Out-Null
     # Without a graphics card Windows draws acrylic as a solid colour; this makes it draw the real thing.
     New-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\Dwm -Name ForceEffectMode -Value 2 -PropertyType DWord -Force | Out-Null
