@@ -71,13 +71,16 @@ jobs:
           Get-Content "$env:TEMP\LiquidGlassWindows-install.log"
           if ($p.ExitCode) { throw "exit code $($p.ExitCode)" }
           Start-Sleep 2
-          $mine = @{ [uint32]$p.Id = 1 }; $names = @()
+          # Windhawk's own setup starts cmd and powershell hidden; our program itself must not.
+          $mine = @{ [uint32]$p.Id = 'LiquidGlassSetup.exe' }; $bad = @()
           foreach ($e in Get-Event -SourceIdentifier started) {
-            $n = $e.SourceEventArgs.NewEvent
-            if ($mine[[uint32]$n.ParentProcessID]) { $mine[[uint32]$n.ProcessID] = 1; $names += $n.ProcessName }
+            $n = $e.SourceEventArgs.NewEvent; $parent = $mine[[uint32]$n.ParentProcessID]
+            if (-not $parent) { continue }
+            $mine[[uint32]$n.ProcessID] = $n.ProcessName
+            "$parent started $($n.ProcessName)"
+            if ($parent -eq 'LiquidGlassSetup.exe' -and $n.ProcessName -match '^(cmd|powershell|pwsh|wscript|cscript|mshta|conhost)\.exe$') { $bad += $n.ProcessName }
           }
-          "programs started by the installer: $($names -join ', ')"
-          if ($names -match '^(cmd|powershell|pwsh|wscript|cscript|mshta)\.exe$') { throw 'the installer used a command line' }
+          if ($bad) { throw "the installer started $($bad -join ', ')" }
 
       - name: Check
         run: |
