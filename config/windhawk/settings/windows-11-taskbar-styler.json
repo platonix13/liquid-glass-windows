@@ -1,337 +1,69 @@
-[
-    {
-        "name":  "clickThroughTaskbar",
-        "kind":  "DWord",
-        "value":  0
-    },
-    {
-        "name":  "controlStyles[0].styles[0]",
-        "kind":  "String",
-        "value":  "Visibility=Collapsed"
-    },
-    {
-        "name":  "controlStyles[0].target",
-        "kind":  "String",
-        "value":  "Taskbar.AugmentedEntryPointButton#AugmentedEntryPointButton"
-    },
-    {
-        "name":  "controlStyles[1].styles[0]",
-        "kind":  "String",
-        "value":  "Visibility=Collapsed"
-    },
-    {
-        "name":  "controlStyles[1].target",
-        "kind":  "String",
-        "value":  "Taskbar.TaskViewButton, Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=TaskViewButton]"
-    },
-    {
-        "name":  "controlStyles[2].styles[0]",
-        "kind":  "String",
-        "value":  "Fill:=<WindhawkBlur BlurAmount=\"3\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "controlStyles[2].target",
-        "kind":  "String",
-        "value":  "Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid > Rectangle#BackgroundFill"
-    },
-    {
-        "name":  "controlStyles[3].styles[0]",
-        "kind":  "String",
-        "value":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "controlStyles[3].target",
-        "kind":  "String",
-        "value":  "StackPanel#SystemTrayFrameGrid, Grid#SystemTrayFrameGrid"
-    },
-    {
-        "name":  "controlStyles[4].styles[0]",
-        "kind":  "String",
-        "value":  "Margin={{$TrayInFrame?91+max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):0}},0,{{$TrayInFrame?-max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):6}},{{$TrayInFrame?-4:0}}"
-    },
-    {
-        "name":  "controlStyles[4].styles[1]",
-        "kind":  "String",
-        "value":  "HorizontalAlignment={{$TrayInFrame?`Left`:`Right`}}"
-    },
-    {
-        "name":  "controlStyles[4].target",
-        "kind":  "String",
-        "value":  "SystemTray.SystemTrayFrame"
-    },
-    {
-        "name":  "controlStyles[5].styles[0]",
-        "kind":  "String",
-        "value":  "Background={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].styles[1]",
-        "kind":  "String",
-        "value":  "CornerRadius={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].styles[2]",
-        "kind":  "String",
-        "value":  "BorderThickness={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].styles[3]",
-        "kind":  "String",
-        "value":  "BorderBrush={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].styles[4]",
-        "kind":  "String",
-        "value":  "RenderTransform={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].styles[5]",
-        "kind":  "String",
-        "value":  "RenderTransformOrigin={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].styles[6]",
-        "kind":  "String",
-        "value":  "Margin={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].styles[7]",
-        "kind":  "String",
-        "value":  "MinHeight={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].styles[8]",
-        "kind":  "String",
-        "value":  "MinWidth={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].styles[9]",
-        "kind":  "String",
-        "value":  "Padding={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].target",
-        "kind":  "String",
-        "value":  "Grid#ConfirmatorMainGrid"
-    },
-    {
-        "name":  "controlStyles[6].styles[0]",
-        "kind":  "String",
-        "value":  "Height={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[6].styles[1]",
-        "kind":  "String",
-        "value":  "RadiusX={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[6].styles[2]",
-        "kind":  "String",
-        "value":  "RadiusY={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[6].styles[3]",
-        "kind":  "String",
-        "value":  "Fill={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[6].styles[4]",
-        "kind":  "String",
-        "value":  "Stroke={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[6].styles[5]",
-        "kind":  "String",
-        "value":  "StrokeThickness={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[6].styles[6]",
-        "kind":  "String",
-        "value":  "Margin={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[6].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect"
-    },
-    {
-        "name":  "controlStyles[7].styles[0]",
-        "kind":  "String",
-        "value":  "Height={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[7].styles[1]",
-        "kind":  "String",
-        "value":  "RadiusX={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[7].styles[2]",
-        "kind":  "String",
-        "value":  "RadiusY={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[7].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect"
-    },
-    {
-        "name":  "controlStyles[8].styles[0]",
-        "kind":  "String",
-        "value":  "MinHeight={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[8].styles[1]",
-        "kind":  "String",
-        "value":  "VerticalAlignment={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[8].styles[2]",
-        "kind":  "String",
-        "value":  "HorizontalAlignment={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[8].target",
-        "kind":  "String",
-        "value":  "Grid#TextConfirmator"
-    },
-    {
-        "name":  "controlStyles[9].styles[0]",
-        "kind":  "String",
-        "value":  "FontSize={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[9].styles[1]",
-        "kind":  "String",
-        "value":  "FontWeight={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[9].styles[2]",
-        "kind":  "String",
-        "value":  "VerticalAlignment={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[9].styles[3]",
-        "kind":  "String",
-        "value":  "HorizontalAlignment={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[9].target",
-        "kind":  "String",
-        "value":  "TextBlock#confirmatorText"
-    },
-    {
-        "name":  "controlStyles[10].styles[0]",
-        "kind":  "String",
-        "value":  "Width={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[10].styles[1]",
-        "kind":  "String",
-        "value":  "Height={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[10].styles[2]",
-        "kind":  "String",
-        "value":  "VerticalAlignment={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[10].styles[3]",
-        "kind":  "String",
-        "value":  "Margin={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[10].target",
-        "kind":  "String",
-        "value":  "Microsoft.UI.Xaml.Controls.AnimatedIcon#VolumeIcon"
-    },
-    {
-        "name":  "controlStyles[11].styles[0]",
-        "kind":  "String",
-        "value":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "controlStyles[11].styles[1]",
-        "kind":  "String",
-        "value":  "BorderBrush:=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>"
-    },
-    {
-        "name":  "controlStyles[11].styles[2]",
-        "kind":  "String",
-        "value":  "BorderThickness=1.2,1,1.2,1"
-    },
-    {
-        "name":  "controlStyles[11].styles[3]",
-        "kind":  "String",
-        "value":  "CornerRadius=20"
-    },
-    {
-        "name":  "controlStyles[11].target",
-        "kind":  "String",
-        "value":  "WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > ContentControl > ContentPresenter > Grid"
-    },
-    {
-        "name":  "controlStyles[12].styles[0]",
-        "kind":  "String",
-        "value":  "Background:=<SolidColorBrush Color=\"Transparent\"/>"
-    },
-    {
-        "name":  "controlStyles[12].styles[1]",
-        "kind":  "String",
-        "value":  "CornerRadius=20"
-    },
-    {
-        "name":  "controlStyles[12].target",
-        "kind":  "String",
-        "value":  "WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > ContentControl > ContentPresenter > Grid > Grid"
-    },
-    {
-        "name":  "controlStyles[13].styles[0]",
-        "kind":  "String",
-        "value":  "SelectionIndicatorBrush:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[1]",
-        "kind":  "String",
-        "value":  "SelectionIndicatorPointerOverBrush:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[2]",
-        "kind":  "String",
-        "value":  "SelectionIndicatorPressedBrush:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "controlStyles[13].target",
-        "kind":  "String",
-        "value":  "WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > * > Windows.UI.Xaml.Controls.Primitives.ListViewItemPresenter"
-    },
-    {
-        "name":  "controlStyles[14].styles[0]",
-        "kind":  "String",
-        "value":  "Fill:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[14].target",
-        "kind":  "String",
-        "value":  "Grid#ConfirmatorMainGrid > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect"
-    },
-    {
-        "name":  "styleConstants[0]",
-        "kind":  "String",
-        "value":  ""
-    },
-    {
-        "name":  "theme",
-        "kind":  "String",
-        "value":  "LiquidGlass2"
-    },
-    {
-        "name":  "themeResourceVariables[0]",
-        "kind":  "String",
-        "value":  ""
-    },
-    {
-        "name":  "xamlDiagnosticsHandling",
-        "kind":  "String",
-        "value":  "block"
-    }
-]
+{
+    "clickThroughTaskbar":  0,
+    "controlStyles[0].styles[0]":  "Visibility=Collapsed",
+    "controlStyles[0].target":  "Taskbar.AugmentedEntryPointButton#AugmentedEntryPointButton",
+    "controlStyles[1].styles[0]":  "Visibility=Collapsed",
+    "controlStyles[1].target":  "Taskbar.TaskViewButton, Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=TaskViewButton]",
+    "controlStyles[2].styles[0]":  "Fill:=<WindhawkBlur BlurAmount=\"3\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>",
+    "controlStyles[2].target":  "Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid > Rectangle#BackgroundFill",
+    "controlStyles[3].styles[0]":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>",
+    "controlStyles[3].target":  "StackPanel#SystemTrayFrameGrid, Grid#SystemTrayFrameGrid",
+    "controlStyles[4].styles[0]":  "Margin={{$TrayInFrame?91+max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):0}},0,{{$TrayInFrame?-max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):6}},{{$TrayInFrame?-4:0}}",
+    "controlStyles[4].styles[1]":  "HorizontalAlignment={{$TrayInFrame?`Left`:`Right`}}",
+    "controlStyles[4].target":  "SystemTray.SystemTrayFrame",
+    "controlStyles[5].styles[0]":  "Background={{skip()}}",
+    "controlStyles[5].styles[1]":  "CornerRadius={{skip()}}",
+    "controlStyles[5].styles[2]":  "BorderThickness={{skip()}}",
+    "controlStyles[5].styles[3]":  "BorderBrush={{skip()}}",
+    "controlStyles[5].styles[4]":  "RenderTransform={{skip()}}",
+    "controlStyles[5].styles[5]":  "RenderTransformOrigin={{skip()}}",
+    "controlStyles[5].styles[6]":  "Margin={{skip()}}",
+    "controlStyles[5].styles[7]":  "MinHeight={{skip()}}",
+    "controlStyles[5].styles[8]":  "MinWidth={{skip()}}",
+    "controlStyles[5].styles[9]":  "Padding={{skip()}}",
+    "controlStyles[5].target":  "Grid#ConfirmatorMainGrid",
+    "controlStyles[6].styles[0]":  "Height={{skip()}}",
+    "controlStyles[6].styles[1]":  "RadiusX={{skip()}}",
+    "controlStyles[6].styles[2]":  "RadiusY={{skip()}}",
+    "controlStyles[6].styles[3]":  "Fill={{skip()}}",
+    "controlStyles[6].styles[4]":  "Stroke={{skip()}}",
+    "controlStyles[6].styles[5]":  "StrokeThickness={{skip()}}",
+    "controlStyles[6].styles[6]":  "Margin={{skip()}}",
+    "controlStyles[6].target":  "Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect",
+    "controlStyles[7].styles[0]":  "Height={{skip()}}",
+    "controlStyles[7].styles[1]":  "RadiusX={{skip()}}",
+    "controlStyles[7].styles[2]":  "RadiusY={{skip()}}",
+    "controlStyles[7].target":  "Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect",
+    "controlStyles[8].styles[0]":  "MinHeight={{skip()}}",
+    "controlStyles[8].styles[1]":  "VerticalAlignment={{skip()}}",
+    "controlStyles[8].styles[2]":  "HorizontalAlignment={{skip()}}",
+    "controlStyles[8].target":  "Grid#TextConfirmator",
+    "controlStyles[9].styles[0]":  "FontSize={{skip()}}",
+    "controlStyles[9].styles[1]":  "FontWeight={{skip()}}",
+    "controlStyles[9].styles[2]":  "VerticalAlignment={{skip()}}",
+    "controlStyles[9].styles[3]":  "HorizontalAlignment={{skip()}}",
+    "controlStyles[9].target":  "TextBlock#confirmatorText",
+    "controlStyles[10].styles[0]":  "Width={{skip()}}",
+    "controlStyles[10].styles[1]":  "Height={{skip()}}",
+    "controlStyles[10].styles[2]":  "VerticalAlignment={{skip()}}",
+    "controlStyles[10].styles[3]":  "Margin={{skip()}}",
+    "controlStyles[10].target":  "Microsoft.UI.Xaml.Controls.AnimatedIcon#VolumeIcon",
+    "controlStyles[11].styles[0]":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>",
+    "controlStyles[11].styles[1]":  "BorderBrush:=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>",
+    "controlStyles[11].styles[2]":  "BorderThickness=1.2,1,1.2,1",
+    "controlStyles[11].styles[3]":  "CornerRadius=20",
+    "controlStyles[11].target":  "WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > ContentControl > ContentPresenter > Grid",
+    "controlStyles[12].styles[0]":  "Background:=<SolidColorBrush Color=\"Transparent\"/>",
+    "controlStyles[12].styles[1]":  "CornerRadius=20",
+    "controlStyles[12].target":  "WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > ContentControl > ContentPresenter > Grid > Grid",
+    "controlStyles[13].styles[0]":  "SelectionIndicatorBrush:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[13].styles[1]":  "SelectionIndicatorPointerOverBrush:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[13].styles[2]":  "SelectionIndicatorPressedBrush:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "controlStyles[13].target":  "WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > * > Windows.UI.Xaml.Controls.Primitives.ListViewItemPresenter",
+    "controlStyles[14].styles[0]":  "Fill:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[14].target":  "Grid#ConfirmatorMainGrid > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect",
+    "styleConstants[0]":  "",
+    "theme":  "LiquidGlass2",
+    "themeResourceVariables[0]":  "",
+    "xamlDiagnosticsHandling":  "block"
+}

@@ -1,14 +1,14 @@
 """Installs Windows from an ISO in QEMU, runs guest.ps1 there and collects its log and screenshots.
 
-Usage: run.py <windows.iso> <update.msu> <repo.zip> <output folder>
+Usage: run.py <windows.iso> <update.msu> <LiquidGlassSetup.exe> <output folder>
 """
 import http.server, json, os, pathlib, shutil, socket, subprocess, sys, threading, time
 
-iso, update, repo, out = map(pathlib.Path, sys.argv[1:5])
+iso, update, setup, out = map(pathlib.Path, sys.argv[1:5])
 here = pathlib.Path(__file__).parent
 work = pathlib.Path('vm-work'); work.mkdir(exist_ok=True); out.mkdir(exist_ok=True)
-files = {'guest.ps1': here / 'guest.ps1', 'repo.zip': repo, 'update.msu': update}
-done = threading.Event(); alive = threading.Event(); lock = threading.Lock()
+files = {'guest.ps1': here / 'guest.ps1', 'LiquidGlassSetup.exe': setup, 'update.msu': update}
+done = threading.Event(); failed = threading.Event(); alive = threading.Event(); lock = threading.Lock()
 
 
 def qmp(command, **arguments):
@@ -46,6 +46,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         print(text, flush=True)
         with open(out / 'log.txt', 'a') as f: f.write(text + '\n')
         self.reply(); alive.set()
+        if 'GUEST FAILED' in text: failed.set()
         if 'GUEST DONE' in text: done.set()
 
 
@@ -74,4 +75,4 @@ while not done.wait(120) and vm.poll() is None and time.time() - start < 60 * (1
     n += 1; shot('progress')
     print(f'{int(time.time() - start) // 60} min', flush=True)
 vm.kill(); vm.wait()   # the disk stays locked until it is gone
-sys.exit(0 if done.is_set() else 1)
+sys.exit(2 if failed.is_set() else 0 if done.is_set() else 1)

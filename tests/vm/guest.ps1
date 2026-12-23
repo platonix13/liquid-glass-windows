@@ -1,6 +1,8 @@
 # Runs inside the test machine, with admin rights, in the session of the signed-in user.
 $h = 'http://10.0.2.2:8000'
 $ProgressPreference = 'SilentlyContinue'
+# One release runs at 150% scale, to see the setup window there too.
+$scale = 1; if ([Environment]::OSVersion.Version.Build -eq 26200) { $scale = 1.5 }
 function Say($t) { Invoke-RestMethod "$h/log" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes(($t | Out-String))) | Out-Null }
 function Shot($name) { Invoke-RestMethod "$h/shot/$name" | Out-Null }
 Add-Type -Namespace T -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);'
@@ -18,7 +20,7 @@ function Look($prefix) {
     WinKey; Start-Sleep 5; Shot "$prefix-start"; WinKey; Start-Sleep 2
     WinKey 0x41; Start-Sleep 5; Shot "$prefix-quick"; WinKey 0x41; Start-Sleep 2
     WinKey 0x4E; Start-Sleep 5; Shot "$prefix-calendar"
-    Click 1558 753; Start-Sleep 3; Shot "$prefix-calendar-open"   # the arrow that unfolds the month (1600x900)
+    Click (1600 - 42 * $scale) (900 - 147 * $scale); Start-Sleep 3; Shot "$prefix-calendar-open"   # the arrow that unfolds the month (1600x900)
     WinKey 0x4E; Start-Sleep 2
 }
 # First sign-in: bring Windows up to date, then continue here after a restart.
@@ -26,6 +28,10 @@ if (-not (Test-Path C:\prepared)) {
     New-Item C:\prepared | Out-Null
     Say 'signed in'
     powercfg /change monitor-timeout-ac 0
+    if ($scale -ne 1) {
+        New-ItemProperty 'HKCU:\Control Panel\Desktop' -Name LogPixels -Value (96 * $scale) -PropertyType DWord -Force | Out-Null
+        New-ItemProperty 'HKCU:\Control Panel\Desktop' -Name Win8DpiScaling -Value 1 -PropertyType DWord -Force | Out-Null
+    }
     New-Item HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Force | New-ItemProperty -Name NoAutoUpdate -Value 1 -PropertyType DWord | Out-Null
     # Without a graphics card Windows draws acrylic as a solid colour; this makes it draw the real thing.
     New-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\Dwm -Name ForceEffectMode -Value 2 -PropertyType DWord -Force | Out-Null
@@ -44,26 +50,51 @@ try {
     Start-Sleep 45   # let the first sign-in settle
     $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
     Say "BUILD $($cv.CurrentBuild).$($cv.UBR) $($cv.DisplayVersion)"
-    Invoke-WebRequest "$h/file/repo.zip" -OutFile C:\repo.zip -UseBasicParsing
-    Expand-Archive C:\repo.zip C:\repo -Force
-    Set-Location C:\repo
+    $setup = 'C:\Users\Public\LiquidGlassSetup.exe'
+    Invoke-WebRequest "$h/file/LiquidGlassSetup.exe" -OutFile $setup -UseBasicParsing
+    $log = "$env:TEMP\LiquidGlassWindows-install.log"
+    $app = "$env:ProgramFiles\LiquidGlassWindows\LiquidGlass.exe"
+    # Presses the main button of the setup window like a person does, waits for the end and closes it.
+    function Use-Window($exe, $options, $name) {
+        Remove-Item $log -ErrorAction SilentlyContinue
+        # A flyout that is still open would take the key press.
+        [T.Keys]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero); [T.Keys]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero); Start-Sleep 2
+        $p = Start-Process $exe -ArgumentList $options -PassThru
+        Start-Sleep 5; Shot "$name-window"
+        (New-Object -ComObject WScript.Shell).AppActivate($p.Id) | Out-Null; Start-Sleep 1
+        [T.Keys]::keybd_event(0x0D, 0, 0, [UIntPtr]::Zero); [T.Keys]::keybd_event(0x0D, 0, 2, [UIntPtr]::Zero)
+        for ($i = 0; $i -lt 300 -and -not ((Get-Content $log -ErrorAction SilentlyContinue) -match 'FINISHED|FAILED'); $i++) {
+            if ($i -eq 5) { Shot "$name-progress" }
+            Start-Sleep 1
+        }
+        Start-Sleep 4; Shot "$name-done"
+        Say (Get-Content $log)
+        if (-not ((Get-Content $log -ErrorAction SilentlyContinue) -match 'FINISHED')) { throw "the $name window did not finish" }
+        $p.CloseMainWindow() | Out-Null
+        if (-not $p.WaitForExit(10000)) { Say "$name window did not close" }
+    }
     Shot 'before'
-    Say (cmd /c "install.cmd -NoPause -Lang en -KeepTaskbar 2>&1")
+    Use-Window $setup '/lang en /keep-taskbar' 'setup'
     Start-Sleep 5
     Look 'on'
-    Say (cmd /c "check.cmd -NoPause 2>&1")
+    Start-Process $app '/check /silent' -Wait
+    Say (Get-Content "$([Environment]::GetFolderPath('Desktop'))\LiquidGlass-check.txt")
+    # The Start menu entry brings the icon back, started without admin rights.
+    Get-Process LiquidGlass | Stop-Process -Force; Start-Sleep 2
+    explorer.exe "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Liquid Glass.lnk"; Start-Sleep 6
+    Say "icon from the Start menu: $(@(Get-Process LiquidGlass -ErrorAction SilentlyContinue).Count) process"
     # The icon must survive a restart of Explorer: show it next to the clock to see that.
     Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue |
-        Where-Object { (Get-ItemProperty $_.PSPath).ExecutablePath -like '*powershell.exe' } |
+        Where-Object { (Get-ItemProperty $_.PSPath).ExecutablePath -like '*LiquidGlass.exe' } |
         ForEach-Object { New-ItemProperty $_.PSPath -Name IsPromoted -Value 1 -PropertyType DWord -Force | Out-Null; Say 'icon promoted' }
     Get-Process explorer | Stop-Process -Force; Start-Sleep 15
     Look 'restarted'
-    $app = "$env:ProgramFiles\LiquidGlassWindows\app\LiquidGlass.ps1"
-    Say "off: $(powershell -NoProfile -ExecutionPolicy Bypass -File $app -Action off)"
+    Start-Process $app '/off' -Wait; Say "off: $(& $app /status | Out-String)"
     Get-Process explorer | Stop-Process -Force; Start-Sleep 15
     Look 'off'
-    Say "on: $(powershell -NoProfile -ExecutionPolicy Bypass -File $app -Action on)"
-    Say (cmd /c "uninstall.cmd -RemoveMods -NoPause 2>&1")
+    Start-Process $app '/on' -Wait; Say "on: $(& $app /status | Out-String)"
+    Use-Window $app '/uninstall /remove-mods' 'remove'
+    if (Test-Path (Split-Path $app)) { throw 'the program folder is still there' }
     Shot 'removed'
 } catch { Say "GUEST FAILED: $_ $($_.ScriptStackTrace)" }
 Say 'GUEST DONE'

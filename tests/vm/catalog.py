@@ -25,14 +25,14 @@ def links(update):
 
 
 if __name__ == '__main__':
-    found = search(sys.argv[1])
     if len(sys.argv) > 2:
-        for _ in range(5):   # the catalog sometimes answers with an empty page
+        for attempt in range(8):   # the catalog sometimes answers with an empty or incomplete page
+            if attempt: time.sleep(20)
+            seen = search(sys.argv[1])
+            found = [f for f in seen if re.search(sys.argv[2], f[1])][:1]
             if found: break
-            time.sleep(20); found = search(sys.argv[1])
-        found = [f for f in found if re.search(sys.argv[2], f[1])][:1]
-        if not found: sys.exit(f'nothing found: {sys.argv[1]}')
+        else: sys.exit(f'nothing found: {sys.argv[1]}; last answer: {[t for _, t in seen]}')
         print(found[0][1], file=sys.stderr)
         print('\n'.join(links(found[0][0])))
     else:
-        for i, t in found: print(i, t)
+        for i, t in search(sys.argv[1]): print(i, t)

@@ -1,117 +1,35 @@
-[
-    {
-        "name":  "controlStyles[0].styles[0]",
-        "kind":  "String",
-        "value":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "controlStyles[0].target",
-        "kind":  "String",
-        "value":  "Border#AcrylicBorder"
-    },
-    {
-        "name":  "controlStyles[1].styles[0]",
-        "kind":  "String",
-        "value":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "controlStyles[1].target",
-        "kind":  "String",
-        "value":  "Border#AccentAppBorder"
-    },
-    {
-        "name":  "controlStyles[2].styles[0]",
-        "kind":  "String",
-        "value":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "controlStyles[2].target",
-        "kind":  "String",
-        "value":  "StartMenu.FolderModal > Grid#Root > Border"
-    },
-    {
-        "name":  "controlStyles[3].styles[0]",
-        "kind":  "String",
-        "value":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "controlStyles[3].target",
-        "kind":  "String",
-        "value":  "MenuFlyoutPresenter > Border"
-    },
-    {
-        "name":  "controlStyles[4].styles[0]",
-        "kind":  "String",
-        "value":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "controlStyles[4].target",
-        "kind":  "String",
-        "value":  "FlyoutPresenter > Border > ScrollViewer > Border > Grid > ScrollContentPresenter > ContentPresenter > Border"
-    },
-    {
-        "name":  "disableNewStartMenuLayout",
-        "kind":  "String",
-        "value":  ""
-    },
-    {
-        "name":  "styleConstants[0]",
-        "kind":  "String",
-        "value":  "background=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "styleConstants[1]",
-        "kind":  "String",
-        "value":  "borderColor=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>"
-    },
-    {
-        "name":  "styleConstants[2]",
-        "kind":  "String",
-        "value":  "borderColor2=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#59D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#45494949\" Offset=\"0.1\" /><GradientStop Color=\"#50505050\" Offset=\"0.5\" /><GradientStop Color=\"#45494949\" Offset=\"0.9\" /><GradientStop Color=\"#50D3D3D3\" Offset=\"1\" /></LinearGradientBrush>"
-    },
-    {
-        "name":  "styleConstants[3]",
-        "kind":  "String",
-        "value":  "borderThickness=1.2,1,1.2,1"
-    },
-    {
-        "name":  "styleConstants[4]",
-        "kind":  "String",
-        "value":  "borderThickness2=1"
-    },
-    {
-        "name":  "styleConstants[5]",
-        "kind":  "String",
-        "value":  "cornerRadius=24"
-    },
-    {
-        "name":  "styleConstants[6]",
-        "kind":  "String",
-        "value":  "cornerRadius2=12"
-    },
-    {
-        "name":  "theme",
-        "kind":  "String",
-        "value":  "LiquidGlass"
-    },
-    {
-        "name":  "themeResourceVariables[0]",
-        "kind":  "String",
-        "value":  ""
-    },
-    {
-        "name":  "webContentCustomJs",
-        "kind":  "String",
-        "value":  ""
-    },
-    {
-        "name":  "webContentStyles[0].styles[0]",
-        "kind":  "String",
-        "value":  ""
-    },
-    {
-        "name":  "webContentStyles[0].target",
-        "kind":  "String",
-        "value":  ""
-    }
-]
+{
+    "controlStyles[0].styles[0]":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>",
+    "controlStyles[0].target":  "Border#AcrylicBorder",
+    "controlStyles[1].styles[0]":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>",
+    "controlStyles[1].target":  "Border#AccentAppBorder",
+    "controlStyles[2].styles[0]":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>",
+    "controlStyles[2].target":  "StartMenu.FolderModal > Grid#Root > Border",
+    "controlStyles[3].styles[0]":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>",
+    "controlStyles[3].target":  "MenuFlyoutPresenter > Border",
+    "controlStyles[4].styles[0]":  "Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>",
+    "controlStyles[4].target":  "FlyoutPresenter > Border > ScrollViewer > Border > Grid > ScrollContentPresenter > ContentPresenter > Border",
+    "disableNewStartMenuLayout":  "default",
+    "styleConstants[0]":  "background=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>",
+    "styleConstants[1]":  "borderColor=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>",
+    "styleConstants[2]":  "borderColor2=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#59D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#45494949\" Offset=\"0.1\" /><GradientStop Color=\"#50505050\" Offset=\"0.5\" /><GradientStop Color=\"#45494949\" Offset=\"0.9\" /><GradientStop Color=\"#50D3D3D3\" Offset=\"1\" /></LinearGradientBrush>",
+    "styleConstants[3]":  "borderThickness=1.2,1,1.2,1",
+    "styleConstants[4]":  "borderThickness2=1",
+    "styleConstants[5]":  "cornerRadius=24",
+    "styleConstants[6]":  "cornerRadius2=12",
+    "styleConstants[7]":  "Background=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>",
+    "styleConstants[8]":  "ElementBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>",
+    "styleConstants[9]":  "ElementBackground2=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>",
+    "styleConstants[10]":  "AccentBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>",
+    "styleConstants[11]":  "BorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>",
+    "styleConstants[12]":  "ElementBorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#59D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#45494949\" Offset=\"0.1\" /><GradientStop Color=\"#50505050\" Offset=\"0.5\" /><GradientStop Color=\"#45494949\" Offset=\"0.9\" /><GradientStop Color=\"#50D3D3D3\" Offset=\"1\" /></LinearGradientBrush>",
+    "styleConstants[13]":  "BorderThickness=1.2,1,1.2,1",
+    "styleConstants[14]":  "ElementBorderThickness=1",
+    "styleConstants[15]":  "CornerRadius=24",
+    "styleConstants[16]":  "ElementCornerRadius=12",
+    "theme":  "LiquidGlass",
+    "themeResourceVariables[0]":  "",
+    "webContentCustomJs":  "",
+    "webContentStyles[0].styles[0]":  "",
+    "webContentStyles[0].target":  ""
+}

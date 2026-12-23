@@ -1,62 +1,14 @@
-[
-    {
-        "name":  "AnimationType",
-        "kind":  "DWord",
-        "value":  0
-    },
-    {
-        "name":  "BounceDelay",
-        "kind":  "DWord",
-        "value":  2147483647
-    },
-    {
-        "name":  "DisableBounce",
-        "kind":  "DWord",
-        "value":  1
-    },
-    {
-        "name":  "DisableVerticalBounce",
-        "kind":  "DWord",
-        "value":  1
-    },
-    {
-        "name":  "EffectRadius",
-        "kind":  "DWord",
-        "value":  65
-    },
-    {
-        "name":  "ExcludeSystemButtonsMode",
-        "kind":  "DWord",
-        "value":  0
-    },
-    {
-        "name":  "FocusDuration",
-        "kind":  "DWord",
-        "value":  180
-    },
-    {
-        "name":  "LerpSpeed",
-        "kind":  "DWord",
-        "value":  18
-    },
-    {
-        "name":  "MaxScale",
-        "kind":  "DWord",
-        "value":  115
-    },
-    {
-        "name":  "MirrorForTopTaskbar",
-        "kind":  "DWord",
-        "value":  0
-    },
-    {
-        "name":  "SpacingFactor",
-        "kind":  "DWord",
-        "value":  0
-    },
-    {
-        "name":  "TaskbarLabelsMode",
-        "kind":  "DWord",
-        "value":  0
-    }
-]
+{
+    "AnimationType":  0,
+    "BounceDelay":  2147483647,
+    "DisableBounce":  1,
+    "DisableVerticalBounce":  1,
+    "EffectRadius":  65,
+    "ExcludeSystemButtonsMode":  0,
+    "FocusDuration":  180,
+    "LerpSpeed":  18,
+    "MaxScale":  115,
+    "MirrorForTopTaskbar":  0,
+    "SpacingFactor":  0,
+    "TaskbarLabelsMode":  0
+}

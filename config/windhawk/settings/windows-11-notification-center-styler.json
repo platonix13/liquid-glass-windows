@@ -1,647 +1,131 @@
-[
-    {
-        "name":  "controlStyles[0].styles[0]",
-        "kind":  "String",
-        "value":  "BorderThickness=$BorderThickness"
-    },
-    {
-        "name":  "controlStyles[0].styles[1]",
-        "kind":  "String",
-        "value":  "BorderBrush:=$BorderBrush"
-    },
-    {
-        "name":  "controlStyles[0].target",
-        "kind":  "String",
-        "value":  "Grid#ControlCenterRegion"
-    },
-    {
-        "name":  "controlStyles[1].styles[0]",
-        "kind":  "String",
-        "value":  "BorderThickness=$BorderThickness"
-    },
-    {
-        "name":  "controlStyles[1].styles[1]",
-        "kind":  "String",
-        "value":  "BorderBrush:=$BorderBrush"
-    },
-    {
-        "name":  "controlStyles[1].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Controls.Grid#MediaTransportControlsRegion"
-    },
-    {
-        "name":  "controlStyles[2].styles[0]",
-        "kind":  "String",
-        "value":  "BorderThickness=$BorderThickness"
-    },
-    {
-        "name":  "controlStyles[2].styles[1]",
-        "kind":  "String",
-        "value":  "BorderBrush:=$BorderBrush"
-    },
-    {
-        "name":  "controlStyles[2].target",
-        "kind":  "String",
-        "value":  "Border#ToastBackgroundBorder, Border#ToastBackgroundBorder2"
-    },
-    {
-        "name":  "controlStyles[3].styles[0]",
-        "kind":  "String",
-        "value":  "Height={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[3].styles[1]",
-        "kind":  "String",
-        "value":  "Fill={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[3].styles[2]",
-        "kind":  "String",
-        "value":  "RadiusX={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[3].styles[3]",
-        "kind":  "String",
-        "value":  "RadiusY={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[3].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect"
-    },
-    {
-        "name":  "controlStyles[4].styles[0]",
-        "kind":  "String",
-        "value":  "Height={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[4].styles[1]",
-        "kind":  "String",
-        "value":  "RadiusX={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[4].styles[2]",
-        "kind":  "String",
-        "value":  "RadiusY={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[4].styles[3]",
-        "kind":  "String",
-        "value":  "Margin={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[4].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect"
-    },
-    {
-        "name":  "controlStyles[5].styles[0]",
-        "kind":  "String",
-        "value":  "Visibility={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[5].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb"
-    },
-    {
-        "name":  "controlStyles[6].styles[0]",
-        "kind":  "String",
-        "value":  "Margin={{skip()}}"
-    },
-    {
-        "name":  "controlStyles[6].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Controls.Grid#SliderContainer"
-    },
-    {
-        "name":  "controlStyles[7].styles[0]",
-        "kind":  "String",
-        "value":  "Fill:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[7].styles[1]",
-        "kind":  "String",
-        "value":  "Fill@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[7].styles[2]",
-        "kind":  "String",
-        "value":  "Fill@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[7].styles[3]",
-        "kind":  "String",
-        "value":  "Fill@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "controlStyles[7].target",
-        "kind":  "String",
-        "value":  "ControlCenter.AsyncSlider > Grid@CommonStates > Grid#SliderContainer > Grid#HorizontalTemplate > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect"
-    },
-    {
-        "name":  "controlStyles[8].styles[0]",
-        "kind":  "String",
-        "value":  "Fill:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[8].styles[1]",
-        "kind":  "String",
-        "value":  "Fill@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[8].styles[2]",
-        "kind":  "String",
-        "value":  "Fill@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[8].styles[3]",
-        "kind":  "String",
-        "value":  "Fill@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "controlStyles[8].target",
-        "kind":  "String",
-        "value":  "ControlCenter.AsyncSlider > Grid@CommonStates > * > Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb > Border > Windows.UI.Xaml.Shapes.Ellipse#SliderInnerThumb"
-    },
-    {
-        "name":  "controlStyles[9].styles[0]",
-        "kind":  "String",
-        "value":  "Background@Normal:=$ElementBackground"
-    },
-    {
-        "name":  "controlStyles[9].styles[1]",
-        "kind":  "String",
-        "value":  "Background@PointerOver:=$AccentBackground"
-    },
-    {
-        "name":  "controlStyles[9].styles[2]",
-        "kind":  "String",
-        "value":  "Background@Pressed:=$ElementBackground2"
-    },
-    {
-        "name":  "controlStyles[9].styles[3]",
-        "kind":  "String",
-        "value":  "Background@Disabled:=$ElementBackground2"
-    },
-    {
-        "name":  "controlStyles[9].styles[4]",
-        "kind":  "String",
-        "value":  "Background@Checked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[5]",
-        "kind":  "String",
-        "value":  "Background@CheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[6]",
-        "kind":  "String",
-        "value":  "Background@CheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[7]",
-        "kind":  "String",
-        "value":  "Background@CheckedDisabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[8]",
-        "kind":  "String",
-        "value":  "Background@Indeterminate:=$ElementBackground"
-    },
-    {
-        "name":  "controlStyles[9].styles[9]",
-        "kind":  "String",
-        "value":  "Background@IndeterminatePointerOver:=$AccentBackground"
-    },
-    {
-        "name":  "controlStyles[9].styles[10]",
-        "kind":  "String",
-        "value":  "Background@IndeterminatePressed:=$ElementBackground2"
-    },
-    {
-        "name":  "controlStyles[9].styles[11]",
-        "kind":  "String",
-        "value":  "Background@IndeterminateDisabled:=$ElementBackground2"
-    },
-    {
-        "name":  "controlStyles[9].styles[12]",
-        "kind":  "String",
-        "value":  "Foreground@Normal:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[13]",
-        "kind":  "String",
-        "value":  "Foreground@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[14]",
-        "kind":  "String",
-        "value":  "Foreground@Pressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[15]",
-        "kind":  "String",
-        "value":  "Foreground@Disabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[16]",
-        "kind":  "String",
-        "value":  "Foreground@Checked:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[17]",
-        "kind":  "String",
-        "value":  "Foreground@CheckedPointerOver:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[18]",
-        "kind":  "String",
-        "value":  "Foreground@CheckedPressed:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[19]",
-        "kind":  "String",
-        "value":  "Foreground@CheckedDisabled:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[20]",
-        "kind":  "String",
-        "value":  "Foreground@Indeterminate:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[21]",
-        "kind":  "String",
-        "value":  "Foreground@IndeterminatePointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[22]",
-        "kind":  "String",
-        "value":  "Foreground@IndeterminatePressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[9].styles[23]",
-        "kind":  "String",
-        "value":  "Foreground@IndeterminateDisabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[9].target",
-        "kind":  "String",
-        "value":  "QuickActions.AccessibleToggleButton > ContentPresenter@CommonStates, ControlCenter.PaginatedToggleButton > ContentPresenter@CommonStates"
-    },
-    {
-        "name":  "controlStyles[10].styles[0]",
-        "kind":  "String",
-        "value":  "Foreground@Normal:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[1]",
-        "kind":  "String",
-        "value":  "Foreground@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[2]",
-        "kind":  "String",
-        "value":  "Foreground@Pressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[3]",
-        "kind":  "String",
-        "value":  "Foreground@Disabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[4]",
-        "kind":  "String",
-        "value":  "Foreground@Checked:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[5]",
-        "kind":  "String",
-        "value":  "Foreground@CheckedPointerOver:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[6]",
-        "kind":  "String",
-        "value":  "Foreground@CheckedPressed:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[7]",
-        "kind":  "String",
-        "value":  "Foreground@CheckedDisabled:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[8]",
-        "kind":  "String",
-        "value":  "Foreground@Indeterminate:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[9]",
-        "kind":  "String",
-        "value":  "Foreground@IndeterminatePointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[10]",
-        "kind":  "String",
-        "value":  "Foreground@IndeterminatePressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[10].styles[11]",
-        "kind":  "String",
-        "value":  "Foreground@IndeterminateDisabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[10].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Controls.Primitives.ToggleButton#DoNotDisturbButton@CommonStates"
-    },
-    {
-        "name":  "controlStyles[11].styles[0]",
-        "kind":  "String",
-        "value":  "Background@Normal:=$ElementBackground"
-    },
-    {
-        "name":  "controlStyles[11].styles[1]",
-        "kind":  "String",
-        "value":  "Background@PointerOver:=$AccentBackground"
-    },
-    {
-        "name":  "controlStyles[11].styles[2]",
-        "kind":  "String",
-        "value":  "Background@Pressed:=$ElementBackground2"
-    },
-    {
-        "name":  "controlStyles[11].styles[3]",
-        "kind":  "String",
-        "value":  "Background@Disabled:=$ElementBackground2"
-    },
-    {
-        "name":  "controlStyles[11].styles[4]",
-        "kind":  "String",
-        "value":  "Background@Checked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[11].styles[5]",
-        "kind":  "String",
-        "value":  "Background@CheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[11].styles[6]",
-        "kind":  "String",
-        "value":  "Background@CheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "controlStyles[11].styles[7]",
-        "kind":  "String",
-        "value":  "Background@CheckedDisabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>"
-    },
-    {
-        "name":  "controlStyles[11].styles[8]",
-        "kind":  "String",
-        "value":  "Background@Indeterminate:=$ElementBackground"
-    },
-    {
-        "name":  "controlStyles[11].styles[9]",
-        "kind":  "String",
-        "value":  "Background@IndeterminatePointerOver:=$AccentBackground"
-    },
-    {
-        "name":  "controlStyles[11].styles[10]",
-        "kind":  "String",
-        "value":  "Background@IndeterminatePressed:=$ElementBackground2"
-    },
-    {
-        "name":  "controlStyles[11].styles[11]",
-        "kind":  "String",
-        "value":  "Background@IndeterminateDisabled:=$ElementBackground2"
-    },
-    {
-        "name":  "controlStyles[11].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Controls.Primitives.ToggleButton#DoNotDisturbButton > Windows.UI.Xaml.Controls.Grid@CommonStates > * > Windows.UI.Xaml.Controls.ContentPresenter"
-    },
-    {
-        "name":  "controlStyles[12].styles[0]",
-        "kind":  "String",
-        "value":  "Fill@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[12].styles[1]",
-        "kind":  "String",
-        "value":  "Fill@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[12].styles[2]",
-        "kind":  "String",
-        "value":  "Fill@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "controlStyles[12].styles[3]",
-        "kind":  "String",
-        "value":  "Fill@Disabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>"
-    },
-    {
-        "name":  "controlStyles[12].styles[4]",
-        "kind":  "String",
-        "value":  "Stroke@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[12].styles[5]",
-        "kind":  "String",
-        "value":  "Stroke@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[12].styles[6]",
-        "kind":  "String",
-        "value":  "Stroke@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "controlStyles[12].styles[7]",
-        "kind":  "String",
-        "value":  "Stroke@Disabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>"
-    },
-    {
-        "name":  "controlStyles[12].target",
-        "kind":  "String",
-        "value":  "Windows.UI.Xaml.Controls.ToggleSwitch > Windows.UI.Xaml.Controls.Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#SwitchKnobBounds"
-    },
-    {
-        "name":  "controlStyles[13].styles[0]",
-        "kind":  "String",
-        "value":  "TodayBackground:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[1]",
-        "kind":  "String",
-        "value":  "TodayHoverBackground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[2]",
-        "kind":  "String",
-        "value":  "TodayPressedBackground:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[3]",
-        "kind":  "String",
-        "value":  "TodayForeground:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[4]",
-        "kind":  "String",
-        "value":  "SelectedBorderBrush:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[5]",
-        "kind":  "String",
-        "value":  "SelectedHoverBorderBrush:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[6]",
-        "kind":  "String",
-        "value":  "SelectedPressedBorderBrush:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[7]",
-        "kind":  "String",
-        "value":  "SelectedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[8]",
-        "kind":  "String",
-        "value":  "SelectedHoverForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[13].styles[9]",
-        "kind":  "String",
-        "value":  "SelectedPressedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "controlStyles[13].target",
-        "kind":  "String",
-        "value":  "CalendarView#CalendarControl"
-    },
-    {
-        "name":  "controlStyles[14].styles[0]",
-        "kind":  "String",
-        "value":  "Foreground:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "controlStyles[14].target",
-        "kind":  "String",
-        "value":  "Grid#DoNotDisturbSubtext > Windows.UI.Xaml.Controls.Button > * > Windows.UI.Xaml.Controls.TextBlock"
-    },
-    {
-        "name":  "styleConstants[0]",
-        "kind":  "String",
-        "value":  "Background=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "styleConstants[1]",
-        "kind":  "String",
-        "value":  "ElementBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "styleConstants[2]",
-        "kind":  "String",
-        "value":  "ElementBackground2=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#30303030\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "styleConstants[3]",
-        "kind":  "String",
-        "value":  "AccentBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#55505050\" TintSaturation=\"1.2\"/>"
-    },
-    {
-        "name":  "styleConstants[4]",
-        "kind":  "String",
-        "value":  "BorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>"
-    },
-    {
-        "name":  "styleConstants[5]",
-        "kind":  "String",
-        "value":  "ElementBorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#59D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#45494949\" Offset=\"0.1\" /><GradientStop Color=\"#50505050\" Offset=\"0.5\" /><GradientStop Color=\"#45494949\" Offset=\"0.9\" /><GradientStop Color=\"#50D3D3D3\" Offset=\"1\" /></LinearGradientBrush>"
-    },
-    {
-        "name":  "styleConstants[6]",
-        "kind":  "String",
-        "value":  "BorderThickness=1.2,1,1.2,1"
-    },
-    {
-        "name":  "styleConstants[7]",
-        "kind":  "String",
-        "value":  "ElementBorderThickness=1"
-    },
-    {
-        "name":  "styleConstants[8]",
-        "kind":  "String",
-        "value":  "CornerRadius=28"
-    },
-    {
-        "name":  "styleConstants[9]",
-        "kind":  "String",
-        "value":  "ElementCornerRadius=14"
-    },
-    {
-        "name":  "theme",
-        "kind":  "String",
-        "value":  "LiquidGlass"
-    },
-    {
-        "name":  "themeResourceVariables[0]",
-        "kind":  "String",
-        "value":  "ToggleButtonBackgroundChecked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[1]",
-        "kind":  "String",
-        "value":  "ToggleButtonBackgroundCheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[2]",
-        "kind":  "String",
-        "value":  "ToggleButtonBackgroundCheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[3]",
-        "kind":  "String",
-        "value":  "ToggleButtonForegroundChecked:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[4]",
-        "kind":  "String",
-        "value":  "ToggleButtonForegroundCheckedPointerOver:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[5]",
-        "kind":  "String",
-        "value":  "ToggleButtonForegroundCheckedPressed:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[6]",
-        "kind":  "String",
-        "value":  "ToggleButtonBorderBrushChecked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[7]",
-        "kind":  "String",
-        "value":  "ToggleButtonBorderBrushCheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[8]",
-        "kind":  "String",
-        "value":  "ToggleButtonBorderBrushCheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[9]",
-        "kind":  "String",
-        "value":  "CalendarViewSelectedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[10]",
-        "kind":  "String",
-        "value":  "CalendarViewSelectedHoverForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    },
-    {
-        "name":  "themeResourceVariables[11]",
-        "kind":  "String",
-        "value":  "CalendarViewSelectedPressedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
-    }
-]
+{
+    "controlStyles[0].styles[0]":  "BorderThickness=$BorderThickness",
+    "controlStyles[0].styles[1]":  "BorderBrush:=$BorderBrush",
+    "controlStyles[0].target":  "Grid#ControlCenterRegion",
+    "controlStyles[1].styles[0]":  "BorderThickness=$BorderThickness",
+    "controlStyles[1].styles[1]":  "BorderBrush:=$BorderBrush",
+    "controlStyles[1].target":  "Windows.UI.Xaml.Controls.Grid#MediaTransportControlsRegion",
+    "controlStyles[2].styles[0]":  "BorderThickness=$BorderThickness",
+    "controlStyles[2].styles[1]":  "BorderBrush:=$BorderBrush",
+    "controlStyles[2].target":  "Border#ToastBackgroundBorder, Border#ToastBackgroundBorder2",
+    "controlStyles[3].styles[0]":  "Height={{skip()}}",
+    "controlStyles[3].styles[1]":  "Fill={{skip()}}",
+    "controlStyles[3].styles[2]":  "RadiusX={{skip()}}",
+    "controlStyles[3].styles[3]":  "RadiusY={{skip()}}",
+    "controlStyles[3].target":  "Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect",
+    "controlStyles[4].styles[0]":  "Height={{skip()}}",
+    "controlStyles[4].styles[1]":  "RadiusX={{skip()}}",
+    "controlStyles[4].styles[2]":  "RadiusY={{skip()}}",
+    "controlStyles[4].styles[3]":  "Margin={{skip()}}",
+    "controlStyles[4].target":  "Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect",
+    "controlStyles[5].styles[0]":  "Visibility={{skip()}}",
+    "controlStyles[5].target":  "Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb",
+    "controlStyles[6].styles[0]":  "Margin={{skip()}}",
+    "controlStyles[6].target":  "Windows.UI.Xaml.Controls.Grid#SliderContainer",
+    "controlStyles[7].styles[0]":  "Fill:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[7].styles[1]":  "Fill@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[7].styles[2]":  "Fill@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[7].styles[3]":  "Fill@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "controlStyles[7].target":  "ControlCenter.AsyncSlider > Grid@CommonStates > Grid#SliderContainer > Grid#HorizontalTemplate > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect",
+    "controlStyles[8].styles[0]":  "Fill:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[8].styles[1]":  "Fill@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[8].styles[2]":  "Fill@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[8].styles[3]":  "Fill@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "controlStyles[8].target":  "ControlCenter.AsyncSlider > Grid@CommonStates > * > Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb > Border > Windows.UI.Xaml.Shapes.Ellipse#SliderInnerThumb",
+    "controlStyles[9].styles[0]":  "Background@Normal:=$ElementBackground",
+    "controlStyles[9].styles[1]":  "Background@PointerOver:=$AccentBackground",
+    "controlStyles[9].styles[2]":  "Background@Pressed:=$ElementBackground2",
+    "controlStyles[9].styles[3]":  "Background@Disabled:=$ElementBackground2",
+    "controlStyles[9].styles[4]":  "Background@Checked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[9].styles[5]":  "Background@CheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[9].styles[6]":  "Background@CheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "controlStyles[9].styles[7]":  "Background@CheckedDisabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>",
+    "controlStyles[9].styles[8]":  "Background@Indeterminate:=$ElementBackground",
+    "controlStyles[9].styles[9]":  "Background@IndeterminatePointerOver:=$AccentBackground",
+    "controlStyles[9].styles[10]":  "Background@IndeterminatePressed:=$ElementBackground2",
+    "controlStyles[9].styles[11]":  "Background@IndeterminateDisabled:=$ElementBackground2",
+    "controlStyles[9].styles[12]":  "Foreground@Normal:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[9].styles[13]":  "Foreground@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[9].styles[14]":  "Foreground@Pressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[9].styles[15]":  "Foreground@Disabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>",
+    "controlStyles[9].styles[16]":  "Foreground@Checked:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "controlStyles[9].styles[17]":  "Foreground@CheckedPointerOver:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "controlStyles[9].styles[18]":  "Foreground@CheckedPressed:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "controlStyles[9].styles[19]":  "Foreground@CheckedDisabled:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "controlStyles[9].styles[20]":  "Foreground@Indeterminate:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[9].styles[21]":  "Foreground@IndeterminatePointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[9].styles[22]":  "Foreground@IndeterminatePressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[9].styles[23]":  "Foreground@IndeterminateDisabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>",
+    "controlStyles[9].target":  "QuickActions.AccessibleToggleButton > ContentPresenter@CommonStates, ControlCenter.PaginatedToggleButton > ContentPresenter@CommonStates",
+    "controlStyles[10].styles[0]":  "Foreground@Normal:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[10].styles[1]":  "Foreground@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[10].styles[2]":  "Foreground@Pressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[10].styles[3]":  "Foreground@Disabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>",
+    "controlStyles[10].styles[4]":  "Foreground@Checked:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "controlStyles[10].styles[5]":  "Foreground@CheckedPointerOver:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "controlStyles[10].styles[6]":  "Foreground@CheckedPressed:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "controlStyles[10].styles[7]":  "Foreground@CheckedDisabled:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "controlStyles[10].styles[8]":  "Foreground@Indeterminate:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[10].styles[9]":  "Foreground@IndeterminatePointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[10].styles[10]":  "Foreground@IndeterminatePressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[10].styles[11]":  "Foreground@IndeterminateDisabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>",
+    "controlStyles[10].target":  "Windows.UI.Xaml.Controls.Primitives.ToggleButton#DoNotDisturbButton@CommonStates",
+    "controlStyles[11].styles[0]":  "Background@Normal:=$ElementBackground",
+    "controlStyles[11].styles[1]":  "Background@PointerOver:=$AccentBackground",
+    "controlStyles[11].styles[2]":  "Background@Pressed:=$ElementBackground2",
+    "controlStyles[11].styles[3]":  "Background@Disabled:=$ElementBackground2",
+    "controlStyles[11].styles[4]":  "Background@Checked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[11].styles[5]":  "Background@CheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[11].styles[6]":  "Background@CheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "controlStyles[11].styles[7]":  "Background@CheckedDisabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>",
+    "controlStyles[11].styles[8]":  "Background@Indeterminate:=$ElementBackground",
+    "controlStyles[11].styles[9]":  "Background@IndeterminatePointerOver:=$AccentBackground",
+    "controlStyles[11].styles[10]":  "Background@IndeterminatePressed:=$ElementBackground2",
+    "controlStyles[11].styles[11]":  "Background@IndeterminateDisabled:=$ElementBackground2",
+    "controlStyles[11].target":  "Windows.UI.Xaml.Controls.Primitives.ToggleButton#DoNotDisturbButton > Windows.UI.Xaml.Controls.Grid@CommonStates > * > Windows.UI.Xaml.Controls.ContentPresenter",
+    "controlStyles[12].styles[0]":  "Fill@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[12].styles[1]":  "Fill@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[12].styles[2]":  "Fill@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "controlStyles[12].styles[3]":  "Fill@Disabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>",
+    "controlStyles[12].styles[4]":  "Stroke@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[12].styles[5]":  "Stroke@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[12].styles[6]":  "Stroke@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "controlStyles[12].styles[7]":  "Stroke@Disabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>",
+    "controlStyles[12].target":  "Windows.UI.Xaml.Controls.ToggleSwitch > Windows.UI.Xaml.Controls.Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#SwitchKnobBounds",
+    "controlStyles[13].styles[0]":  "TodayBackground:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[13].styles[1]":  "TodayHoverBackground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[13].styles[2]":  "TodayPressedBackground:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "controlStyles[13].styles[3]":  "TodayForeground:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "controlStyles[13].styles[4]":  "SelectedBorderBrush:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[13].styles[5]":  "SelectedHoverBorderBrush:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[13].styles[6]":  "SelectedPressedBorderBrush:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "controlStyles[13].styles[7]":  "SelectedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[13].styles[8]":  "SelectedHoverForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[13].styles[9]":  "SelectedPressedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "controlStyles[13].target":  "CalendarView#CalendarControl",
+    "controlStyles[14].styles[0]":  "Foreground:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "controlStyles[14].target":  "Grid#DoNotDisturbSubtext > Windows.UI.Xaml.Controls.Button > * > Windows.UI.Xaml.Controls.TextBlock",
+    "styleConstants[0]":  "Background=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>",
+    "styleConstants[1]":  "ElementBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>",
+    "styleConstants[2]":  "ElementBackground2=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#30303030\" TintSaturation=\"1.2\"/>",
+    "styleConstants[3]":  "AccentBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#55505050\" TintSaturation=\"1.2\"/>",
+    "styleConstants[4]":  "BorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>",
+    "styleConstants[5]":  "ElementBorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#59D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#45494949\" Offset=\"0.1\" /><GradientStop Color=\"#50505050\" Offset=\"0.5\" /><GradientStop Color=\"#45494949\" Offset=\"0.9\" /><GradientStop Color=\"#50D3D3D3\" Offset=\"1\" /></LinearGradientBrush>",
+    "styleConstants[6]":  "BorderThickness=1.2,1,1.2,1",
+    "styleConstants[7]":  "ElementBorderThickness=1",
+    "styleConstants[8]":  "CornerRadius=28",
+    "styleConstants[9]":  "ElementCornerRadius=14",
+    "theme":  "LiquidGlass",
+    "themeResourceVariables[0]":  "ToggleButtonBackgroundChecked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "themeResourceVariables[1]":  "ToggleButtonBackgroundCheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "themeResourceVariables[2]":  "ToggleButtonBackgroundCheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "themeResourceVariables[3]":  "ToggleButtonForegroundChecked:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "themeResourceVariables[4]":  "ToggleButtonForegroundCheckedPointerOver:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "themeResourceVariables[5]":  "ToggleButtonForegroundCheckedPressed:=<SolidColorBrush Color=\"#FF1A1A1A\"/>",
+    "themeResourceVariables[6]":  "ToggleButtonBorderBrushChecked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>",
+    "themeResourceVariables[7]":  "ToggleButtonBorderBrushCheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "themeResourceVariables[8]":  "ToggleButtonBorderBrushCheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>",
+    "themeResourceVariables[9]":  "CalendarViewSelectedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "themeResourceVariables[10]":  "CalendarViewSelectedHoverForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>",
+    "themeResourceVariables[11]":  "CalendarViewSelectedPressedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+}

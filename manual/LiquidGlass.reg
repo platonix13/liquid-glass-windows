@@ -1,0 +1,305 @@
+Windows Registry Editor Version 5.00
+
+; Liquid Glass for Windows 11: settings for five Windhawk mods and the dark theme.
+; https://github.com/platonix13/liquid-glass-windows
+; Install the mods in Windhawk first, then open this file. It has no programs or
+; commands in it, only settings.
+
+; Dark theme, transparency, centred taskbar
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize]
+"AppsUseLightTheme"=dword:00000000
+"SystemUsesLightTheme"=dword:00000000
+"EnableTransparency"=dword:00000001
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced]
+"TaskbarAl"=dword:00000001
+
+; windows-11-taskbar-styler
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler\Settings]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler\Settings]
+"clickThroughTaskbar"=dword:00000000
+"controlStyles[0].styles[0]"="Visibility=Collapsed"
+"controlStyles[0].target"="Taskbar.AugmentedEntryPointButton#AugmentedEntryPointButton"
+"controlStyles[1].styles[0]"="Visibility=Collapsed"
+"controlStyles[1].target"="Taskbar.TaskViewButton, Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=TaskViewButton]"
+"controlStyles[2].styles[0]"="Fill:=<WindhawkBlur BlurAmount=\"3\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
+"controlStyles[2].target"="Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid > Rectangle#BackgroundFill"
+"controlStyles[3].styles[0]"="Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
+"controlStyles[3].target"="StackPanel#SystemTrayFrameGrid, Grid#SystemTrayFrameGrid"
+"controlStyles[4].styles[0]"="Margin={{$TrayInFrame?91+max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):0}},0,{{$TrayInFrame?-max((containerGridWidth-DockRepeaterWidth-TrayInFrameWidth-103)/2,0):6}},{{$TrayInFrame?-4:0}}"
+"controlStyles[4].styles[1]"="HorizontalAlignment={{$TrayInFrame?`Left`:`Right`}}"
+"controlStyles[4].target"="SystemTray.SystemTrayFrame"
+"controlStyles[5].styles[0]"="Background={{skip()}}"
+"controlStyles[5].styles[1]"="CornerRadius={{skip()}}"
+"controlStyles[5].styles[2]"="BorderThickness={{skip()}}"
+"controlStyles[5].styles[3]"="BorderBrush={{skip()}}"
+"controlStyles[5].styles[4]"="RenderTransform={{skip()}}"
+"controlStyles[5].styles[5]"="RenderTransformOrigin={{skip()}}"
+"controlStyles[5].styles[6]"="Margin={{skip()}}"
+"controlStyles[5].styles[7]"="MinHeight={{skip()}}"
+"controlStyles[5].styles[8]"="MinWidth={{skip()}}"
+"controlStyles[5].styles[9]"="Padding={{skip()}}"
+"controlStyles[5].target"="Grid#ConfirmatorMainGrid"
+"controlStyles[6].styles[0]"="Height={{skip()}}"
+"controlStyles[6].styles[1]"="RadiusX={{skip()}}"
+"controlStyles[6].styles[2]"="RadiusY={{skip()}}"
+"controlStyles[6].styles[3]"="Fill={{skip()}}"
+"controlStyles[6].styles[4]"="Stroke={{skip()}}"
+"controlStyles[6].styles[5]"="StrokeThickness={{skip()}}"
+"controlStyles[6].styles[6]"="Margin={{skip()}}"
+"controlStyles[6].target"="Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect"
+"controlStyles[7].styles[0]"="Height={{skip()}}"
+"controlStyles[7].styles[1]"="RadiusX={{skip()}}"
+"controlStyles[7].styles[2]"="RadiusY={{skip()}}"
+"controlStyles[7].target"="Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect"
+"controlStyles[8].styles[0]"="MinHeight={{skip()}}"
+"controlStyles[8].styles[1]"="VerticalAlignment={{skip()}}"
+"controlStyles[8].styles[2]"="HorizontalAlignment={{skip()}}"
+"controlStyles[8].target"="Grid#TextConfirmator"
+"controlStyles[9].styles[0]"="FontSize={{skip()}}"
+"controlStyles[9].styles[1]"="FontWeight={{skip()}}"
+"controlStyles[9].styles[2]"="VerticalAlignment={{skip()}}"
+"controlStyles[9].styles[3]"="HorizontalAlignment={{skip()}}"
+"controlStyles[9].target"="TextBlock#confirmatorText"
+"controlStyles[10].styles[0]"="Width={{skip()}}"
+"controlStyles[10].styles[1]"="Height={{skip()}}"
+"controlStyles[10].styles[2]"="VerticalAlignment={{skip()}}"
+"controlStyles[10].styles[3]"="Margin={{skip()}}"
+"controlStyles[10].target"="Microsoft.UI.Xaml.Controls.AnimatedIcon#VolumeIcon"
+"controlStyles[11].styles[0]"="Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
+"controlStyles[11].styles[1]"="BorderBrush:=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>"
+"controlStyles[11].styles[2]"="BorderThickness=1.2,1,1.2,1"
+"controlStyles[11].styles[3]"="CornerRadius=20"
+"controlStyles[11].target"="WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > ContentControl > ContentPresenter > Grid"
+"controlStyles[12].styles[0]"="Background:=<SolidColorBrush Color=\"Transparent\"/>"
+"controlStyles[12].styles[1]"="CornerRadius=20"
+"controlStyles[12].target"="WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > ContentControl > ContentPresenter > Grid > Grid"
+"controlStyles[13].styles[0]"="SelectionIndicatorBrush:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[13].styles[1]"="SelectionIndicatorPointerOverBrush:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[13].styles[2]"="SelectionIndicatorPressedBrush:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"controlStyles[13].target"="WindowsInternal.ComposableShell.Experiences.TextInput.Common.InputSwitcher > * > Windows.UI.Xaml.Controls.Primitives.ListViewItemPresenter"
+"controlStyles[14].styles[0]"="Fill:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[14].target"="Grid#ConfirmatorMainGrid > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect"
+"styleConstants[0]"=""
+"theme"="LiquidGlass2"
+"themeResourceVariables[0]"=""
+"xamlDiagnosticsHandling"="block"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler]
+"SettingsChangeTime"=dword:00000001
+
+; taskbar-dock-animation
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\taskbar-dock-animation\Settings]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\taskbar-dock-animation\Settings]
+"AnimationType"=dword:00000000
+"BounceDelay"=dword:7fffffff
+"DisableBounce"=dword:00000001
+"DisableVerticalBounce"=dword:00000001
+"EffectRadius"=dword:00000041
+"ExcludeSystemButtonsMode"=dword:00000000
+"FocusDuration"=dword:000000b4
+"LerpSpeed"=dword:00000012
+"MaxScale"=dword:00000073
+"MirrorForTopTaskbar"=dword:00000000
+"SpacingFactor"=dword:00000000
+"TaskbarLabelsMode"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\taskbar-dock-animation]
+"SettingsChangeTime"=dword:00000001
+
+; windows-11-start-menu-styler
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-start-menu-styler\Settings]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-start-menu-styler\Settings]
+"controlStyles[0].styles[0]"="Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
+"controlStyles[0].target"="Border#AcrylicBorder"
+"controlStyles[1].styles[0]"="Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
+"controlStyles[1].target"="Border#AccentAppBorder"
+"controlStyles[2].styles[0]"="Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
+"controlStyles[2].target"="StartMenu.FolderModal > Grid#Root > Border"
+"controlStyles[3].styles[0]"="Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
+"controlStyles[3].target"="MenuFlyoutPresenter > Border"
+"controlStyles[4].styles[0]"="Background:=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
+"controlStyles[4].target"="FlyoutPresenter > Border > ScrollViewer > Border > Grid > ScrollContentPresenter > ContentPresenter > Border"
+"disableNewStartMenuLayout"="default"
+"styleConstants[0]"="background=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>"
+"styleConstants[1]"="borderColor=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>"
+"styleConstants[2]"="borderColor2=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#59D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#45494949\" Offset=\"0.1\" /><GradientStop Color=\"#50505050\" Offset=\"0.5\" /><GradientStop Color=\"#45494949\" Offset=\"0.9\" /><GradientStop Color=\"#50D3D3D3\" Offset=\"1\" /></LinearGradientBrush>"
+"styleConstants[3]"="borderThickness=1.2,1,1.2,1"
+"styleConstants[4]"="borderThickness2=1"
+"styleConstants[5]"="cornerRadius=24"
+"styleConstants[6]"="cornerRadius2=12"
+"styleConstants[7]"="Background=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>"
+"styleConstants[8]"="ElementBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>"
+"styleConstants[9]"="ElementBackground2=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>"
+"styleConstants[10]"="AccentBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>"
+"styleConstants[11]"="BorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>"
+"styleConstants[12]"="ElementBorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#59D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#45494949\" Offset=\"0.1\" /><GradientStop Color=\"#50505050\" Offset=\"0.5\" /><GradientStop Color=\"#45494949\" Offset=\"0.9\" /><GradientStop Color=\"#50D3D3D3\" Offset=\"1\" /></LinearGradientBrush>"
+"styleConstants[13]"="BorderThickness=1.2,1,1.2,1"
+"styleConstants[14]"="ElementBorderThickness=1"
+"styleConstants[15]"="CornerRadius=24"
+"styleConstants[16]"="ElementCornerRadius=12"
+"theme"="LiquidGlass"
+"themeResourceVariables[0]"=""
+"webContentCustomJs"=""
+"webContentStyles[0].styles[0]"=""
+"webContentStyles[0].target"=""
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-start-menu-styler]
+"SettingsChangeTime"=dword:00000001
+
+; windows-11-notification-center-styler
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-notification-center-styler\Settings]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-notification-center-styler\Settings]
+"controlStyles[0].styles[0]"="BorderThickness=$BorderThickness"
+"controlStyles[0].styles[1]"="BorderBrush:=$BorderBrush"
+"controlStyles[0].target"="Grid#ControlCenterRegion"
+"controlStyles[1].styles[0]"="BorderThickness=$BorderThickness"
+"controlStyles[1].styles[1]"="BorderBrush:=$BorderBrush"
+"controlStyles[1].target"="Windows.UI.Xaml.Controls.Grid#MediaTransportControlsRegion"
+"controlStyles[2].styles[0]"="BorderThickness=$BorderThickness"
+"controlStyles[2].styles[1]"="BorderBrush:=$BorderBrush"
+"controlStyles[2].target"="Border#ToastBackgroundBorder, Border#ToastBackgroundBorder2"
+"controlStyles[3].styles[0]"="Height={{skip()}}"
+"controlStyles[3].styles[1]"="Fill={{skip()}}"
+"controlStyles[3].styles[2]"="RadiusX={{skip()}}"
+"controlStyles[3].styles[3]"="RadiusY={{skip()}}"
+"controlStyles[3].target"="Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect"
+"controlStyles[4].styles[0]"="Height={{skip()}}"
+"controlStyles[4].styles[1]"="RadiusX={{skip()}}"
+"controlStyles[4].styles[2]"="RadiusY={{skip()}}"
+"controlStyles[4].styles[3]"="Margin={{skip()}}"
+"controlStyles[4].target"="Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect"
+"controlStyles[5].styles[0]"="Visibility={{skip()}}"
+"controlStyles[5].target"="Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb"
+"controlStyles[6].styles[0]"="Margin={{skip()}}"
+"controlStyles[6].target"="Windows.UI.Xaml.Controls.Grid#SliderContainer"
+"controlStyles[7].styles[0]"="Fill:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[7].styles[1]"="Fill@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[7].styles[2]"="Fill@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[7].styles[3]"="Fill@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"controlStyles[7].target"="ControlCenter.AsyncSlider > Grid@CommonStates > Grid#SliderContainer > Grid#HorizontalTemplate > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect"
+"controlStyles[8].styles[0]"="Fill:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[8].styles[1]"="Fill@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[8].styles[2]"="Fill@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[8].styles[3]"="Fill@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"controlStyles[8].target"="ControlCenter.AsyncSlider > Grid@CommonStates > * > Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb > Border > Windows.UI.Xaml.Shapes.Ellipse#SliderInnerThumb"
+"controlStyles[9].styles[0]"="Background@Normal:=$ElementBackground"
+"controlStyles[9].styles[1]"="Background@PointerOver:=$AccentBackground"
+"controlStyles[9].styles[2]"="Background@Pressed:=$ElementBackground2"
+"controlStyles[9].styles[3]"="Background@Disabled:=$ElementBackground2"
+"controlStyles[9].styles[4]"="Background@Checked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[9].styles[5]"="Background@CheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[9].styles[6]"="Background@CheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"controlStyles[9].styles[7]"="Background@CheckedDisabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>"
+"controlStyles[9].styles[8]"="Background@Indeterminate:=$ElementBackground"
+"controlStyles[9].styles[9]"="Background@IndeterminatePointerOver:=$AccentBackground"
+"controlStyles[9].styles[10]"="Background@IndeterminatePressed:=$ElementBackground2"
+"controlStyles[9].styles[11]"="Background@IndeterminateDisabled:=$ElementBackground2"
+"controlStyles[9].styles[12]"="Foreground@Normal:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[9].styles[13]"="Foreground@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[9].styles[14]"="Foreground@Pressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[9].styles[15]"="Foreground@Disabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>"
+"controlStyles[9].styles[16]"="Foreground@Checked:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"controlStyles[9].styles[17]"="Foreground@CheckedPointerOver:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"controlStyles[9].styles[18]"="Foreground@CheckedPressed:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"controlStyles[9].styles[19]"="Foreground@CheckedDisabled:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"controlStyles[9].styles[20]"="Foreground@Indeterminate:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[9].styles[21]"="Foreground@IndeterminatePointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[9].styles[22]"="Foreground@IndeterminatePressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[9].styles[23]"="Foreground@IndeterminateDisabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>"
+"controlStyles[9].target"="QuickActions.AccessibleToggleButton > ContentPresenter@CommonStates, ControlCenter.PaginatedToggleButton > ContentPresenter@CommonStates"
+"controlStyles[10].styles[0]"="Foreground@Normal:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[10].styles[1]"="Foreground@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[10].styles[2]"="Foreground@Pressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[10].styles[3]"="Foreground@Disabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>"
+"controlStyles[10].styles[4]"="Foreground@Checked:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"controlStyles[10].styles[5]"="Foreground@CheckedPointerOver:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"controlStyles[10].styles[6]"="Foreground@CheckedPressed:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"controlStyles[10].styles[7]"="Foreground@CheckedDisabled:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"controlStyles[10].styles[8]"="Foreground@Indeterminate:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[10].styles[9]"="Foreground@IndeterminatePointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[10].styles[10]"="Foreground@IndeterminatePressed:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[10].styles[11]"="Foreground@IndeterminateDisabled:=<SolidColorBrush Color=\"#80FFFFFF\"/>"
+"controlStyles[10].target"="Windows.UI.Xaml.Controls.Primitives.ToggleButton#DoNotDisturbButton@CommonStates"
+"controlStyles[11].styles[0]"="Background@Normal:=$ElementBackground"
+"controlStyles[11].styles[1]"="Background@PointerOver:=$AccentBackground"
+"controlStyles[11].styles[2]"="Background@Pressed:=$ElementBackground2"
+"controlStyles[11].styles[3]"="Background@Disabled:=$ElementBackground2"
+"controlStyles[11].styles[4]"="Background@Checked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[11].styles[5]"="Background@CheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[11].styles[6]"="Background@CheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"controlStyles[11].styles[7]"="Background@CheckedDisabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>"
+"controlStyles[11].styles[8]"="Background@Indeterminate:=$ElementBackground"
+"controlStyles[11].styles[9]"="Background@IndeterminatePointerOver:=$AccentBackground"
+"controlStyles[11].styles[10]"="Background@IndeterminatePressed:=$ElementBackground2"
+"controlStyles[11].styles[11]"="Background@IndeterminateDisabled:=$ElementBackground2"
+"controlStyles[11].target"="Windows.UI.Xaml.Controls.Primitives.ToggleButton#DoNotDisturbButton > Windows.UI.Xaml.Controls.Grid@CommonStates > * > Windows.UI.Xaml.Controls.ContentPresenter"
+"controlStyles[12].styles[0]"="Fill@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[12].styles[1]"="Fill@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[12].styles[2]"="Fill@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"controlStyles[12].styles[3]"="Fill@Disabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>"
+"controlStyles[12].styles[4]"="Stroke@Normal:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[12].styles[5]"="Stroke@PointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[12].styles[6]"="Stroke@Pressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"controlStyles[12].styles[7]"="Stroke@Disabled:=<SolidColorBrush Color=\"#FF8A8A8A\"/>"
+"controlStyles[12].target"="Windows.UI.Xaml.Controls.ToggleSwitch > Windows.UI.Xaml.Controls.Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#SwitchKnobBounds"
+"controlStyles[13].styles[0]"="TodayBackground:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[13].styles[1]"="TodayHoverBackground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[13].styles[2]"="TodayPressedBackground:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"controlStyles[13].styles[3]"="TodayForeground:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"controlStyles[13].styles[4]"="SelectedBorderBrush:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[13].styles[5]"="SelectedHoverBorderBrush:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[13].styles[6]"="SelectedPressedBorderBrush:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"controlStyles[13].styles[7]"="SelectedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[13].styles[8]"="SelectedHoverForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[13].styles[9]"="SelectedPressedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"controlStyles[13].target"="CalendarView#CalendarControl"
+"controlStyles[14].styles[0]"="Foreground:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"controlStyles[14].target"="Grid#DoNotDisturbSubtext > Windows.UI.Xaml.Controls.Button > * > Windows.UI.Xaml.Controls.TextBlock"
+"styleConstants[0]"="Background=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#60101010\" TintSaturation=\"1.2\"/>"
+"styleConstants[1]"="ElementBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#40404040\" TintSaturation=\"1.2\"/>"
+"styleConstants[2]"="ElementBackground2=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#30303030\" TintSaturation=\"1.2\"/>"
+"styleConstants[3]"="AccentBackground=<WindhawkBlur BlurAmount=\"5\" TintColor=\"#55505050\" TintSaturation=\"1.2\"/>"
+"styleConstants[4]"="BorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#70D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#50404040\" Offset=\"0.1\" /><GradientStop Color=\"#60404040\" Offset=\"0.25\" /><GradientStop Color=\"#70202020\" Offset=\"0.5\" /><GradientStop Color=\"#90404040\" Offset=\"0.75\" /><GradientStop Color=\"#90404040\" Offset=\"0.9\" /><GradientStop Color=\"#70C1C1C1\" Offset=\"1\" /></LinearGradientBrush>"
+"styleConstants[5]"="ElementBorderBrush=<LinearGradientBrush StartPoint=\"0,0\" EndPoint=\"0,1\"><GradientStop Color=\"#59D3D3D3\" Offset=\"0.0\" /><GradientStop Color=\"#45494949\" Offset=\"0.1\" /><GradientStop Color=\"#50505050\" Offset=\"0.5\" /><GradientStop Color=\"#45494949\" Offset=\"0.9\" /><GradientStop Color=\"#50D3D3D3\" Offset=\"1\" /></LinearGradientBrush>"
+"styleConstants[6]"="BorderThickness=1.2,1,1.2,1"
+"styleConstants[7]"="ElementBorderThickness=1"
+"styleConstants[8]"="CornerRadius=28"
+"styleConstants[9]"="ElementCornerRadius=14"
+"theme"="LiquidGlass"
+"themeResourceVariables[0]"="ToggleButtonBackgroundChecked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"themeResourceVariables[1]"="ToggleButtonBackgroundCheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"themeResourceVariables[2]"="ToggleButtonBackgroundCheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"themeResourceVariables[3]"="ToggleButtonForegroundChecked:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"themeResourceVariables[4]"="ToggleButtonForegroundCheckedPointerOver:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"themeResourceVariables[5]"="ToggleButtonForegroundCheckedPressed:=<SolidColorBrush Color=\"#FF1A1A1A\"/>"
+"themeResourceVariables[6]"="ToggleButtonBorderBrushChecked:=<SolidColorBrush Color=\"#FFE6E6E6\"/>"
+"themeResourceVariables[7]"="ToggleButtonBorderBrushCheckedPointerOver:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"themeResourceVariables[8]"="ToggleButtonBorderBrushCheckedPressed:=<SolidColorBrush Color=\"#FFC8C8C8\"/>"
+"themeResourceVariables[9]"="CalendarViewSelectedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"themeResourceVariables[10]"="CalendarViewSelectedHoverForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+"themeResourceVariables[11]"="CalendarViewSelectedPressedForeground:=<SolidColorBrush Color=\"#FFFFFFFF\"/>"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-notification-center-styler]
+"SettingsChangeTime"=dword:00000001
+
+; windows-11-file-explorer-styler
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-file-explorer-styler\Settings]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-file-explorer-styler\Settings]
+"backgroundTranslucentEffect"="acrylicblur"
+"backgroundTranslucentEffectRegion"=""
+"controlStyles[0].styles[0]"=""
+"controlStyles[0].target"=""
+"explorerFrameContainerHeight"=dword:00000000
+"styleConstants[0]"=""
+"theme"="Translucent Explorer11"
+"themeResourceVariables[0]"=""
+"xamlDiagnosticsHandling"="block"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-file-explorer-styler]
+"SettingsChangeTime"=dword:00000001
