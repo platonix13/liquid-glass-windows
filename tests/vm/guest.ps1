@@ -57,6 +57,8 @@ try {
     # Presses the main button of the setup window like a person does, waits for the end and closes it.
     function Use-Window($exe, $options, $name) {
         Remove-Item $log -ErrorAction SilentlyContinue
+        # A flyout that is still open would take the key press.
+        [T.Keys]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero); [T.Keys]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero); Start-Sleep 2
         $p = Start-Process $exe -ArgumentList $options -PassThru
         Start-Sleep 5; Shot "$name-window"
         (New-Object -ComObject WScript.Shell).AppActivate($p.Id) | Out-Null; Start-Sleep 1
@@ -67,6 +69,7 @@ try {
         }
         Start-Sleep 4; Shot "$name-done"
         Say (Get-Content $log)
+        if (-not ((Get-Content $log -ErrorAction SilentlyContinue) -match 'FINISHED')) { throw "the $name window did not finish" }
         $p.CloseMainWindow() | Out-Null
         if (-not $p.WaitForExit(10000)) { Say "$name window did not close" }
     }
@@ -91,7 +94,7 @@ try {
     Look 'off'
     Start-Process $app '/on' -Wait; Say "on: $(& $app /status | Out-String)"
     Use-Window $app '/uninstall /remove-mods' 'remove'
-    Say "program folder left: $(Test-Path (Split-Path $app))"
+    if (Test-Path (Split-Path $app)) { throw 'the program folder is still there' }
     Shot 'removed'
 } catch { Say "GUEST FAILED: $_ $($_.ScriptStackTrace)" }
 Say 'GUEST DONE'
