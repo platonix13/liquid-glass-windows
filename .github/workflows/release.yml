@@ -1,0 +1,27 @@
+name: Release
+
+# Builds LiquidGlassSetup.exe and publishes it when main gets a new version number
+# (<Version> in src/LiquidGlass/LiquidGlass.csproj).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/LiquidGlass/LiquidGlass.csproj)
+          if gh release view "v$version" >/dev/null 2>&1; then echo "v$version is already published"; exit 0; fi
+          dotnet build src/LiquidGlass -c Release -o out
+          cd out
+          sha256sum LiquidGlassSetup.exe | tee LiquidGlassSetup.exe.sha256
+          gh release create "v$version" LiquidGlassSetup.exe LiquidGlassSetup.exe.sha256 --target "$GITHUB_SHA" \
+            --title "Liquid Glass $version" --notes "Download **LiquidGlassSetup.exe** and run it. / Скачайте **LiquidGlassSetup.exe** и запустите."

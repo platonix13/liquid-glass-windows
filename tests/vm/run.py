@@ -1,13 +1,13 @@
 """Installs Windows from an ISO in QEMU, runs guest.ps1 there and collects its log and screenshots.
 
-Usage: run.py <windows.iso> <update.msu> <repo.zip> <output folder>
+Usage: run.py <windows.iso> <update.msu> <LiquidGlassSetup.exe> <output folder>
 """
 import http.server, json, os, pathlib, shutil, socket, subprocess, sys, threading, time
 
-iso, update, repo, out = map(pathlib.Path, sys.argv[1:5])
+iso, update, setup, out = map(pathlib.Path, sys.argv[1:5])
 here = pathlib.Path(__file__).parent
 work = pathlib.Path('vm-work'); work.mkdir(exist_ok=True); out.mkdir(exist_ok=True)
-files = {'guest.ps1': here / 'guest.ps1', 'repo.zip': repo, 'update.msu': update}
+files = {'guest.ps1': here / 'guest.ps1', 'LiquidGlassSetup.exe': setup, 'update.msu': update}
 done = threading.Event(); alive = threading.Event(); lock = threading.Lock()
 
 

@@ -44,26 +44,48 @@ try {
     Start-Sleep 45   # let the first sign-in settle
     $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
     Say "BUILD $($cv.CurrentBuild).$($cv.UBR) $($cv.DisplayVersion)"
-    Invoke-WebRequest "$h/file/repo.zip" -OutFile C:\repo.zip -UseBasicParsing
-    Expand-Archive C:\repo.zip C:\repo -Force
-    Set-Location C:\repo
+    $setup = 'C:\Users\Public\LiquidGlassSetup.exe'
+    Invoke-WebRequest "$h/file/LiquidGlassSetup.exe" -OutFile $setup -UseBasicParsing
+    $log = "$env:TEMP\LiquidGlassWindows-install.log"
+    $app = "$env:ProgramFiles\LiquidGlassWindows\LiquidGlass.exe"
+    # Presses the main button of the setup window like a person does, waits for the end and closes it.
+    function Use-Window($exe, $options, $name) {
+        Remove-Item $log -ErrorAction SilentlyContinue
+        $p = Start-Process $exe -ArgumentList $options -PassThru
+        Start-Sleep 5; Shot "$name-window"
+        (New-Object -ComObject WScript.Shell).AppActivate($p.Id) | Out-Null; Start-Sleep 1
+        [T.Keys]::keybd_event(0x0D, 0, 0, [UIntPtr]::Zero); [T.Keys]::keybd_event(0x0D, 0, 2, [UIntPtr]::Zero)
+        for ($i = 0; $i -lt 300 -and -not ((Get-Content $log -ErrorAction SilentlyContinue) -match 'FINISHED|FAILED'); $i++) {
+            if ($i -eq 5) { Shot "$name-progress" }
+            Start-Sleep 1
+        }
+        Start-Sleep 4; Shot "$name-done"
+        Say (Get-Content $log)
+        $p.CloseMainWindow() | Out-Null
+        if (-not $p.WaitForExit(10000)) { Say "$name window did not close" }
+    }
     Shot 'before'
-    Say (cmd /c "install.cmd -NoPause -Lang en -KeepTaskbar 2>&1")
+    Use-Window $setup '/lang en /keep-taskbar' 'setup'
     Start-Sleep 5
     Look 'on'
-    Say (cmd /c "check.cmd -NoPause 2>&1")
+    Start-Process $app '/check /silent' -Wait
+    Say (Get-Content "$([Environment]::GetFolderPath('Desktop'))\LiquidGlass-check.txt")
+    # The Start menu entry brings the icon back, started without admin rights.
+    Get-Process LiquidGlass | Stop-Process -Force; Start-Sleep 2
+    explorer.exe "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Liquid Glass.lnk"; Start-Sleep 6
+    Say "icon from the Start menu: $(@(Get-Process LiquidGlass -ErrorAction SilentlyContinue).Count) process"
     # The icon must survive a restart of Explorer: show it next to the clock to see that.
     Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue |
-        Where-Object { (Get-ItemProperty $_.PSPath).ExecutablePath -like '*powershell.exe' } |
+        Where-Object { (Get-ItemProperty $_.PSPath).ExecutablePath -like '*LiquidGlass.exe' } |
         ForEach-Object { New-ItemProperty $_.PSPath -Name IsPromoted -Value 1 -PropertyType DWord -Force | Out-Null; Say 'icon promoted' }
     Get-Process explorer | Stop-Process -Force; Start-Sleep 15
     Look 'restarted'
-    $app = "$env:ProgramFiles\LiquidGlassWindows\app\LiquidGlass.ps1"
-    Say "off: $(powershell -NoProfile -ExecutionPolicy Bypass -File $app -Action off)"
+    Start-Process $app '/off' -Wait; Say "off: $(& $app /status | Out-String)"
     Get-Process explorer | Stop-Process -Force; Start-Sleep 15
     Look 'off'
-    Say "on: $(powershell -NoProfile -ExecutionPolicy Bypass -File $app -Action on)"
-    Say (cmd /c "uninstall.cmd -RemoveMods -NoPause 2>&1")
+    Start-Process $app '/on' -Wait; Say "on: $(& $app /status | Out-String)"
+    Use-Window $app '/uninstall /remove-mods' 'remove'
+    Say "program folder left: $(Test-Path (Split-Path $app))"
     Shot 'removed'
 } catch { Say "GUEST FAILED: $_ $($_.ScriptStackTrace)" }
 Say 'GUEST DONE'

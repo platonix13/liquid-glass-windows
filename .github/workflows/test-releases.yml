@@ -50,12 +50,12 @@ jobs:
           curl -sSfL --retry 5 --retry-all-errors -C - -o /tmp/win.iso '${{ matrix.iso }}' &
           python3 tests/vm/catalog.py '${{ matrix.kb }}' '${{ matrix.title }}' | grep -i '${{ matrix.kb }}'"\|$(echo '${{ matrix.kb }}' | tr A-Z a-z)" | head -1 | xargs curl -sSfL --retry 5 --retry-all-errors -C - -o /tmp/update.msu
           wait %1
-          git archive -o /tmp/repo.zip HEAD
+          dotnet build src/LiquidGlass -c Release -o /tmp/setup
           ls -l /tmp/win.iso /tmp/update.msu
       - name: Install, check, switch, uninstall
         run: |
           # Windows setup itself sometimes fails to boot in the virtual machine: try once more.
-          run() { python3 tests/vm/run.py /tmp/win.iso /tmp/update.msu /tmp/repo.zip shots; }
+          run() { python3 tests/vm/run.py /tmp/win.iso /tmp/update.msu /tmp/setup/LiquidGlassSetup.exe shots; }
           run || run
       - if: always()
         run: for f in shots/*.jpg; do echo "IMG ${{ matrix.v }}-$(basename $f .jpg) $(base64 -w0 $f)"; done

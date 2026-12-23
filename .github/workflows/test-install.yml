@@ -4,61 +4,104 @@ name: Test install and uninstall
 on:
   workflow_dispatch:
   push:
-    paths: ['app/**', 'config/**', 'scripts/**', '*.cmd', '.github/workflows/test-install.yml']
+    paths: ['src/**', 'config/**', 'tools/**', '.github/workflows/test-install.yml']
 
 permissions:
   contents: read
 
+env:
+  SETUP: out\LiquidGlassSetup.exe
+  APP: C:\Program Files\LiquidGlassWindows\LiquidGlass.exe
+
 jobs:
   install:
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: powershell
     steps:
       - uses: actions/checkout@v4
 
-      - name: Machine
+      - name: Build
         run: |
-          $PSVersionTable.PSVersion.ToString()
-          Get-Process explorer, StartMenuExperienceHost, ShellExperienceHost, ShellHost -ErrorAction SilentlyContinue | Format-Table Name, Id, SessionId
-          "this session: $((Get-Process -Id $PID).SessionId)"
-
-      - name: Install
-        run: |
-          cmd /c "install.cmd -NoPause -Lang en -KeepTaskbar"
-          if ($LASTEXITCODE) { throw "install.cmd: $LASTEXITCODE" }
-
-      - name: Check
-        run: |
-          cmd /c "check.cmd -NoPause"
-          . .\scripts\common.ps1
-          $wh = Get-WindhawkPaths
-          $on = @(Get-ChildItem $wh.ModsKey | Where-Object { (Get-ItemProperty $_.PSPath).Disabled -eq 0 }).Count
-          $want = (Get-Content config\windhawk\mods.json -Raw | ConvertFrom-Json).mods.Count
-          if ($on -ne $want) { throw "mods switched on: $on, expected $want" }
-          if (Get-ExplorerBlurMicaDll) { throw 'ExplorerBlurMica from an earlier version is still there' }
-          if (-not (Get-ScheduledTask LiquidGlassWindows)) { throw 'no scheduled task' }
-
-      - name: A click in the window must not pause the scripts
-        run: |
-          $test = '. .\scripts\common.ps1; Set-QuickEdit $true; $a = [LiquidGlass.Con]::Mode(); Set-QuickEdit $false; $b = [LiquidGlass.Con]::Mode(); "$a $b" | Set-Content mode.txt'
-          Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($test))) -WorkingDirectory $PWD -Wait
-          $on, $off = (Get-Content mode.txt) -split ' '
-          "console mode: $on, then $off"
-          if (-not ([int]$on -band 0x40) -or -not [int]$off -or ([int]$off -band 0x40)) { throw 'QuickEdit was not switched' }
-
-      - name: Screenshots
-        run: |
+          dotnet build src/LiquidGlass -c Release -o out
+          if ($LASTEXITCODE) { throw 'build failed' }
+          (Get-FileHash $env:SETUP).Hash
+          # Helpers for the steps below.
+          @'
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          Add-Type -Namespace T -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);'
-          New-Item -ItemType Directory shots | Out-Null
+          New-Item -ItemType Directory shots -Force | Out-Null
           function Shot($name) {
             $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
             $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
             $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $bmp.Save("$PWD\shots\$name.png")
           }
+          # Runs a program, shows its log and fails when it fails.
+          function Run($exe, $options) {
+            $p = Start-Process $exe -ArgumentList $options -PassThru -Wait
+            Get-Content "$env:TEMP\LiquidGlassWindows-install.log" -Encoding UTF8
+            if ($p.ExitCode) { throw "$exe $options -> $($p.ExitCode)" }
+          }
+          '@ | Set-Content helpers.ps1
+
+      - name: Antivirus
+        run: |
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $mp -SignatureUpdate | Select-Object -Last 2
+          & $mp -Scan -ScanType 3 -File (Resolve-Path $env:SETUP) -DisableRemediation
+          "exit code $LASTEXITCODE (2 = something found)"
+          if ($LASTEXITCODE -eq 2 -and (Get-MpThreatDetection)) { throw 'Defender does not like the program' }
+          $global:LASTEXITCODE = 0
+
+      - name: The setup window
+        run: |
+          . .\helpers.ps1
+          foreach ($x in @('install-en', '/lang en'), @('install-ru', '/lang ru'), @('uninstall-en', '/uninstall /lang en'), @('uninstall-ru', '/uninstall /lang ru')) {
+            $p = Start-Process $env:SETUP $x[1] -PassThru; Start-Sleep 4; Shot "window-$($x[0])"
+            if ($p.HasExited) { throw 'the window did not open' }
+            $p.CloseMainWindow() | Out-Null; $p.WaitForExit(5000) | Out-Null
+          }
+
+      - name: Install without any command line window
+        run: |
+          . .\helpers.ps1
+          Register-WmiEvent -Query 'SELECT * FROM Win32_ProcessStartTrace' -SourceIdentifier started
+          $p = Start-Process $env:SETUP '/install /silent /lang en /keep-taskbar' -PassThru -Wait
+          Get-Content "$env:TEMP\LiquidGlassWindows-install.log"
+          if ($p.ExitCode) { throw "exit code $($p.ExitCode)" }
+          Start-Sleep 2
+          $mine = @{ [uint32]$p.Id = 1 }; $names = @()
+          foreach ($e in Get-Event -SourceIdentifier started) {
+            $n = $e.SourceEventArgs.NewEvent
+            if ($mine[[uint32]$n.ParentProcessID]) { $mine[[uint32]$n.ProcessID] = 1; $names += $n.ProcessName }
+          }
+          "programs started by the installer: $($names -join ', ')"
+          if ($names -match '^(cmd|powershell|pwsh|wscript|cscript|mshta)\.exe$') { throw 'the installer used a command line' }
+
+      - name: Check
+        run: |
+          $p = Start-Process $env:APP '/check /silent' -PassThru -Wait
+          $report = Get-Content "$([Environment]::GetFolderPath('Desktop'))\LiquidGlass-check.txt" -Encoding UTF8
+          $report
+          if ($p.ExitCode) { throw "check: $($p.ExitCode)" }
+          foreach ($want in 'taskbar-styler .*switched on', 'dock-animation .*switched on', 'start-menu-styler .*switched on', 'notification-center-styler .*switched on', 'file-explorer-styler .*switched on',
+            'taskbar-styler: loaded in explorer', 'icon process is running', 'scheduled task: Running') {
+            if (-not ($report -match "^OK .*$want")) { throw "not in the report: $want" }
+          }
+          $u = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\LiquidGlassWindows
+          "$($u.DisplayName) $($u.DisplayVersion): $($u.UninstallString)"
+
+      - name: The exported settings are the same as in the repository
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\export-config.ps1
+          git diff --exit-code --stat -- config
+          if ($LASTEXITCODE) { git diff -- config | Select-Object -First 60; throw 'export-config.ps1 changed the config' }
+
+      - name: Screenshots
+        run: |
+          . .\helpers.ps1
+          Add-Type -Namespace T -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);'
           function WinKey([byte]$with = 0) {
             [T.Keys]::keybd_event(0x5B, 0, 0, [UIntPtr]::Zero)
             if ($with) { [T.Keys]::keybd_event($with, 0, 0, [UIntPtr]::Zero); [T.Keys]::keybd_event($with, 0, 2, [UIntPtr]::Zero) }
@@ -72,54 +115,78 @@ jobs:
           WinKey; Start-Sleep 4; Shot 'start'; WinKey; Start-Sleep 1
           WinKey 0x41; Start-Sleep 4; Shot 'quick-settings'; WinKey 0x41
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: shots
-
       - name: Switch off and on
         run: |
           foreach ($want in 'off', 'on') {
-            powershell -NoProfile -ExecutionPolicy Bypass -File "$env:ProgramFiles\LiquidGlassWindows\app\LiquidGlass.ps1" -Action $want
-            $got = powershell -NoProfile -ExecutionPolicy Bypass -File "$env:ProgramFiles\LiquidGlassWindows\app\LiquidGlass.ps1" -Action status
+            Start-Process $env:APP "/$want" -Wait
+            $got = (& $env:APP /status | Out-String).Trim()
             if ($got -ne $want) { throw "state: $got, expected $want" }
           }
 
-      - name: Install again
+      - name: Install again, in the window
         run: |
-          cmd /c "install.cmd -NoPause"
-          if ($LASTEXITCODE) { throw "install.cmd: $LASTEXITCODE" }
+          . .\helpers.ps1
+          $log = "$env:TEMP\LiquidGlassWindows-install.log"; Remove-Item $log
+          $p = Start-Process $env:SETUP '/install /now /lang ru' -PassThru
+          Start-Sleep 3; Shot 'window-progress'
+          for ($i = 0; $i -lt 180 -and -not ((Get-Content $log -ErrorAction SilentlyContinue) -match 'FINISHED|FAILED'); $i++) { Start-Sleep 1 }
+          Start-Sleep 3; Shot 'window-done'
+          Get-Content $log -Encoding UTF8
+          if (-not ((Get-Content $log) -match 'FINISHED')) { throw 'not finished' }
+          $p.CloseMainWindow() | Out-Null
+          if (-not $p.WaitForExit(5000)) { throw 'the window did not close' }
 
       - name: Uninstall with the mods
         run: |
-          cmd /c "uninstall.cmd -RemoveMods -NoPause"
-          if ($LASTEXITCODE) { throw "uninstall.cmd: $LASTEXITCODE" }
-          . .\scripts\common.ps1
-          $wh = Get-WindhawkPaths
+          . .\helpers.ps1
+          Run $env:APP '/uninstall /silent /remove-mods'
+          $ini = "$env:ProgramFiles\Windhawk\windhawk.ini"; if (-not (Test-Path $ini)) { throw 'Windhawk must stay' }
           $left = @()
           foreach ($id in 'windows-11-taskbar-styler', 'taskbar-dock-animation', 'windows-11-start-menu-styler', 'windows-11-notification-center-styler', 'windows-11-file-explorer-styler') {
-            if (Test-Path (Join-Path $wh.ModsKey $id)) { $left += "key $id" }
-            if (Get-ChildItem $wh.ModsDir -Filter "$id*") { $left += "dll $id" }
+            if (Test-Path "HKLM:\SOFTWARE\Windhawk\Engine\Mods\$id") { $left += "key $id" }
+            if (Get-ChildItem "$env:ProgramData\Windhawk\Engine\Mods\64" -Filter "$id*") { $left += "dll $id" }
           }
           if (Test-Path "$env:ProgramFiles\LiquidGlassWindows") { $left += 'program folder' }
           if (Test-Path 'HKLM:\SOFTWARE\LiquidGlassWindows') { $left += 'state key' }
+          if (Test-Path HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\LiquidGlassWindows) { $left += 'entry in Settings' }
+          if (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Liquid Glass.lnk") { $left += 'Start menu entry' }
+          if (Get-Process LiquidGlass -ErrorAction SilentlyContinue) { $left += 'tray icon' }
           if (Get-ScheduledTask LiquidGlassWindows -ErrorAction SilentlyContinue) { $left += 'scheduled task' }
-          if (Test-Path 'Registry::HKEY_CLASSES_ROOT\CLSID\{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}') { $left += 'ExplorerBlurMica registration' }
           if ($left) { throw "left behind: $($left -join ', ')" }
           'nothing left behind'
 
       - uses: actions/checkout@v4
         with:
-          ref: fd230de528238a98c82fac56b73c99ad0e2da56c   # the last version that installed ExplorerBlurMica
-          path: old
+          ref: fd230de528238a98c82fac56b73c99ad0e2da56c   # scripts, with ExplorerBlurMica
+          path: old1
+      - uses: actions/checkout@v4
+        with:
+          ref: 5ba96d8c299e3e84d6cb4cb4425eb5d85607bbc9   # the last version made of scripts
+          path: old2
 
-      - name: Update from the version with ExplorerBlurMica
+      - name: Update from the versions made of scripts
         run: |
-          cmd /c "old\install.cmd -NoPause -Lang en -KeepTaskbar"
-          if ($LASTEXITCODE) { throw "old install.cmd: $LASTEXITCODE" }
-          . .\scripts\common.ps1
-          if (-not (Test-ExplorerBlurMica)) { throw 'the old version did not register ExplorerBlurMica' }
-          cmd /c "install.cmd -NoPause -Lang en -KeepTaskbar"
-          if ($LASTEXITCODE) { throw "install.cmd: $LASTEXITCODE" }
-          if ((Test-ExplorerBlurMica) -or (Get-ExplorerBlurMicaDll)) { throw 'ExplorerBlurMica is still there' }
-          cmd /c "check.cmd -NoPause"
+          . .\helpers.ps1
+          foreach ($old in 'old1', 'old2') {
+            cmd /c "$old\install.cmd -NoPause -Lang en -KeepTaskbar" | Out-Null
+            if ($LASTEXITCODE) { throw "$old\install.cmd: $LASTEXITCODE" }
+            Run $env:SETUP '/install /silent /keep-taskbar'
+            $names = (Get-ChildItem "$env:ProgramFiles\LiquidGlassWindows").Name
+            if ("$names" -ne 'LiquidGlass.exe') { throw "in the program folder: $names" }
+            if (Test-Path 'Registry::HKEY_CLASSES_ROOT\CLSID\{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}') { throw 'ExplorerBlurMica is still registered' }
+            if (Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -like '*LiquidGlass.ps1*') { throw 'the old icon still runs' }
+            "updated from $old"
+          }
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+      - if: always()
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem shots\*.png) {
+            $i = [Drawing.Image]::FromFile($f.FullName); $jpg = "$env:TEMP\$($f.BaseName).jpg"; $i.Save($jpg, 'Jpeg'); $i.Dispose()
+            "IMG $($f.BaseName) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($jpg)))"
+          }

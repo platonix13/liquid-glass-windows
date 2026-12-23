@@ -5,3 +5,5 @@
 *.ini text eol=crlf
 *.inc text eol=crlf
 *.ttf binary
+*.cs text
+*.ico binary
