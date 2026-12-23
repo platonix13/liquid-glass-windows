@@ -2,7 +2,7 @@
 
 **Русский** | [English](README.md)
 
-Тёмное «жидкое стекло» для Windows 11. Ставится обычной программой, без командной строки. Выключается и включается обратно значком в трее.
+Тёмное «жидкое стекло» для Windows 11. Собрано из модов [Windhawk](https://windhawk.net) и готовых настроек. Командная строка не нужна.
 
 ![Пуск в стиле Liquid Glass](docs/screenshots/start-menu.png)
 
@@ -26,6 +26,10 @@
 
 ## Установка
 
+### Способ 1: установщик
+
+Всё делается одной кнопкой, а значок в трее выключает и включает оформление. Не хотите запускать программу из интернета — есть [способ 2](#способ-2-только-windhawk).
+
 1. Скачайте **[LiquidGlassSetup.exe](https://github.com/platonix13/liquid-glass-windows/releases/latest/download/LiquidGlassSetup.exe)** и запустите.
 2. Нажмите **«Установить»** и подтвердите запрос прав администратора.
 3. Подождите минуту. Программа сама:
@@ -38,35 +42,50 @@
 
 Окно командной строки или PowerShell не открывается, сама программа ими не пользуется. Их на мгновение и без окна запускает только официальный установщик Windhawk. Все скачиваемые программные файлы проверяются по контрольным суммам SHA-256 из `config`. Устанавливать повторно безопасно: программа просто вернёт всё к сохранённым настройкам.
 
-### Что спросит Windows
+**Что спросит Windows**
 
 - **«Система Windows защитила ваш компьютер»** (SmartScreen). У программы нет платной цифровой подписи, поэтому Windows не знает издателя. Нажмите «Подробнее» → «Выполнить в любом случае».
 - **Права администратора**, один раз, с пометкой «Неизвестный издатель». Без них Windhawk и моды не установить.
-- **Smart App Control** («Интеллектуальное управление приложениями»), если он включён, полностью блокирует неподписанные программы, и разрешить одну из них нельзя. Тогда подойдёт способ ниже, но моды он тоже может заблокировать.
+- **Smart App Control** («Интеллектуальное управление приложениями»), если он включён, полностью блокирует неподписанные программы, и разрешить одну из них нельзя. Тогда подойдёт способ 2, но моды он тоже может заблокировать.
 
 Программу собирает [GitHub Actions](.github/workflows/release.yml) из исходного кода этого репозитория, её SHA-256 указан на [странице релиза](https://github.com/platonix13/liquid-glass-windows/releases/latest).
 
-### Без этой программы
+### Способ 2: только Windhawk
 
-То же оформление можно настроить вручную, только через Windhawk:
+Для тех, кто не хочет запускать установщик. Ничего из этого репозитория запускать не нужно: моды берутся из официального каталога Windhawk, а настройки лежат в текстовом файле.
 
 1. Установите [Windhawk](https://windhawk.net).
-2. Установите в нём каждый мод из таблицы. На странице мода откройте **«Дополнительно»**, найдите **«Настройки модификации»**, замените текст содержимым файла настроек и нажмите **«Сохранить»**.
-3. В параметрах Windows включите тёмную тему и эффекты прозрачности.
+2. В Windhawk нажмите **«Поиск»** (Explore), найдите и установите пять модов:
+   - Windows 11 Taskbar Styler
+   - Taskbar Dock Animation
+   - Windows 11 Start Menu Styler
+   - Windows 11 Notification Center Styler
+   - Windows 11 File Explorer Styler
+3. Откройте [LiquidGlass.reg](manual/LiquidGlass.reg), нажмите **Download raw file** и запустите скачанный файл. Windows спросит права администратора и предупредит об изменении реестра: согласитесь. Файл можно сначала прочитать в Блокноте, в нём только настройки модов и тёмной темы.
+4. Выйдите из Windows и войдите снова.
 
-| Мод | Файл настроек |
+В отличие от установщика, здесь нет значка в трее (моды выключаются и включаются в Windhawk), а панель задач сама не скрывается (Параметры → Персонализация → Панель задач → Поведение панели задач).
+
+<details>
+<summary>Без файла .reg: вставить настройки в Windhawk</summary>
+
+На странице каждого мода в Windhawk откройте **«Дополнительно»**, найдите **«Настройки модификации»**, замените текст содержимым файла и нажмите **«Сохранить»**. Так можно и с портативной версией Windhawk. Затем включите в параметрах Windows тёмную тему и эффекты прозрачности.
+
+| Мод | Настройки |
 |---|---|
-| [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler) | [windows-11-taskbar-styler.json](config/windhawk/settings/windows-11-taskbar-styler.json) |
-| [Taskbar Dock Animation](https://windhawk.net/mods/taskbar-dock-animation) | [taskbar-dock-animation.json](config/windhawk/settings/taskbar-dock-animation.json) |
-| [Windows 11 Start Menu Styler](https://windhawk.net/mods/windows-11-start-menu-styler) | [windows-11-start-menu-styler.json](config/windhawk/settings/windows-11-start-menu-styler.json) |
-| [Windows 11 Notification Center Styler](https://windhawk.net/mods/windows-11-notification-center-styler) | [windows-11-notification-center-styler.json](config/windhawk/settings/windows-11-notification-center-styler.json) |
-| [Windows 11 File Explorer Styler](https://windhawk.net/mods/windows-11-file-explorer-styler) | [windows-11-file-explorer-styler.json](config/windhawk/settings/windows-11-file-explorer-styler.json) |
+| Windows 11 Taskbar Styler | [windows-11-taskbar-styler.json](config/windhawk/settings/windows-11-taskbar-styler.json) |
+| Taskbar Dock Animation | [taskbar-dock-animation.json](config/windhawk/settings/taskbar-dock-animation.json) |
+| Windows 11 Start Menu Styler | [windows-11-start-menu-styler.json](config/windhawk/settings/windows-11-start-menu-styler.json) |
+| Windows 11 Notification Center Styler | [windows-11-notification-center-styler.json](config/windhawk/settings/windows-11-notification-center-styler.json) |
+| Windows 11 File Explorer Styler | [windows-11-file-explorer-styler.json](config/windhawk/settings/windows-11-file-explorer-styler.json) |
 
-Windhawk ставит последние версии модов, они могут отличаться от проверенных ниже. Капли в трее при этом способе нет: моды выключаются и включаются в самом Windhawk.
+</details>
+
+Чтобы вернуть всё назад, удалите моды в Windhawk.
 
 ## Значок в трее: включить и выключить
 
-После установки в скрытых значках трея (кнопка рядом с часами) появляется **капля**.
+Только после установщика (способ 1). После установки в скрытых значках трея (кнопка рядом с часами) появляется **капля**.
 
 - **Правый клик → «Выключить (обычная Windows)»** — все моды выключаются, и Windows сразу выглядит как обычно. Окна Проводника станут обычными после **«Перезапустить Проводник»**.
 - **Правый клик → «Включить Liquid Glass»** — всё возвращается.
@@ -91,9 +110,11 @@ Windhawk ставит последние версии модов, они мог�
 
 ## Проверка
 
-Если что-то выглядит не так, нажмите правой кнопкой на каплю → **«Сохранить отчёт»**. Он ничего не меняет, открывает одно окно Проводника и сохраняет на рабочий стол `LiquidGlass-check.txt` без имени пользователя и компьютера: сборка Windows, загружены ли моды, что может мешать.
+Если после установщика что-то выглядит не так, нажмите правой кнопкой на каплю → **«Сохранить отчёт»**. Он ничего не меняет, открывает одно окно Проводника и сохраняет на рабочий стол `LiquidGlass-check.txt` без имени пользователя и компьютера: сборка Windows, загружены ли моды, что может мешать.
 
 ## Удаление
+
+Если вы ставили вручную (способ 2), просто удалите моды в Windhawk. После установщика:
 
 Откройте **Параметры → Приложения → Установленные приложения**, найдите **Liquid Glass** и нажмите **«Удалить»**. Моды выключатся, значок, задача, ярлык и программа удалятся. Проводник один раз перезапустится.
 
@@ -123,6 +144,7 @@ powershell -ExecutionPolicy Bypass -File tools\export-config.ps1
 
 ```
 src/LiquidGlass/              программа: окно установки, значок в трее, удаление (C#)
+manual/LiquidGlass.reg        настройки для способа 2
 config/                       версии, контрольные суммы, настройки модов; встроены в программу
 tools/export-config.ps1       сохранить текущие настройки в config
 tests/vm/                     проверка на чистых версиях Windows 11
