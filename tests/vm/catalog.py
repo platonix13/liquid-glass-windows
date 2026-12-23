@@ -2,7 +2,7 @@
 
 Usage: catalog.py <query> [regular expression for the title]     (first match only when given)
 """
-import json, re, sys, urllib.parse, urllib.request
+import json, re, sys, time, urllib.parse, urllib.request
 
 BASE = 'https://www.catalog.update.microsoft.com/'
 
@@ -27,6 +27,9 @@ def links(update):
 if __name__ == '__main__':
     found = search(sys.argv[1])
     if len(sys.argv) > 2:
+        for _ in range(5):   # the catalog sometimes answers with an empty page
+            if found: break
+            time.sleep(20); found = search(sys.argv[1])
         found = [f for f in found if re.search(sys.argv[2], f[1])][:1]
         if not found: sys.exit(f'nothing found: {sys.argv[1]}')
         print(found[0][1], file=sys.stderr)
