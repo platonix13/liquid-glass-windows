@@ -45,19 +45,23 @@ New-Item -ItemType Directory -Force -Path $dl | Out-Null
 function Step([string]$text) { Write-Host ''; Write-Host "==> $text" -ForegroundColor Cyan }
 function Ok([string]$text) { Write-Host "    $text" -ForegroundColor Green }
 
+# Downloads a file. A server can fail for a moment: three attempts before giving up.
+function Get-File([string]$url, [string]$out) {
+    for ($i = 1; ; $i++) {
+        try { Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing; return }
+        catch {
+            if ($i -ge 3) { throw (L "Could not download $url. $($_.Exception.Message)" "Не удалось скачать $url. $($_.Exception.Message)") }
+            Warn (L 'the download failed, trying again...' 'не удалось скачать, пробую ещё раз...')
+            Start-Sleep -Seconds (5 * $i)
+        }
+    }
+}
+
 # Downloads a file and refuses it unless its SHA-256 matches.
 function Get-Verified([string]$url, [string]$sha256, [string]$name) {
     $out = Join-Path $dl $name
     if (-not ((Test-Path -LiteralPath $out) -and (Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash -eq $sha256)) {
-        # A server can fail for a moment: three attempts before giving up.
-        for ($i = 1; ; $i++) {
-            try { Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing; break }
-            catch {
-                if ($i -ge 3) { throw (L "Could not download $url. $($_.Exception.Message)" "Не удалось скачать $url. $($_.Exception.Message)") }
-                Warn (L 'the download failed, trying again...' 'не удалось скачать, пробую ещё раз...')
-                Start-Sleep -Seconds (5 * $i)
-            }
-        }
+        Get-File $url $out
     }
     $got = (Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash
     if ($sha256 -and $got -ne $sha256) { Remove-Item -LiteralPath $out -Force; throw (L "Checksum mismatch for $url" "Контрольная сумма не совпала: $url") }
@@ -132,7 +136,7 @@ try {
         if (Test-Path -LiteralPath $srcFile) { $srcText = [IO.File]::ReadAllText($srcFile) }
         if (-not $srcText -or $srcText -notmatch ('(?m)^// @version\s+' + [regex]::Escape($mod.version) + '\s*$')) {
             $tmp = Join-Path $dl "$id.wh.cpp"
-            Invoke-WebRequest -Uri "$base.wh.cpp" -OutFile $tmp -UseBasicParsing
+            Get-File "$base.wh.cpp" $tmp
             $t = [IO.File]::ReadAllText($tmp)
             if ($t -notmatch ('(?m)^// @id\s+' + [regex]::Escape($id) + '\s*$')) { throw (L "Unexpected source for $id" "Неожиданный исходник мода $id") }
             Copy-Item -LiteralPath $tmp -Destination $srcFile -Force
