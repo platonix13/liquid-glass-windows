@@ -14,6 +14,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     return
 }
 . (Join-Path $Repo 'scripts\common.ps1')
+Set-QuickEdit $false
+Set-Title (L 'removing, please wait...' 'идёт удаление, подождите...')
 
 try {
     $manifest = Get-Content -LiteralPath (Join-Path $Repo 'config\windhawk\mods.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -67,10 +69,12 @@ try {
     # Last, so that a second run still knows the folder if something above failed.
     if (Test-Path -LiteralPath $script:StateKey) { Remove-Item -LiteralPath $script:StateKey -Recurse -Force }
     Write-Host ''
-    Write-Host (L 'Liquid Glass removed.' 'Liquid Glass удалён.') -ForegroundColor Green
+    Set-Title (L 'REMOVED, you can close this window' 'УДАЛЕНО, окно можно закрыть')
+    Write-Host (L ' LIQUID GLASS REMOVED ' ' LIQUID GLASS УДАЛЁН ') -ForegroundColor Black -BackgroundColor Green
 } catch {
+    Set-Title (L 'FAILED' 'ОШИБКА')
     Write-Host (L "FAILED: $($_.Exception.Message)" "ОШИБКА: $($_.Exception.Message)") -ForegroundColor Red
     $failed = $true
 }
-if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }
+if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Set-QuickEdit $true; Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }
 if ($failed) { exit 1 }

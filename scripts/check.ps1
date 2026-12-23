@@ -14,6 +14,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     return
 }
 . (Join-Path $Repo 'scripts\common.ps1')
+Set-QuickEdit $false
 
 $report = New-Object Collections.Generic.List[string]
 function Hide-Names([string]$s) {
@@ -128,4 +129,4 @@ $out = Join-Path ([Environment]::GetFolderPath('Desktop')) 'LiquidGlass-check.tx
 $bad = @($report | Where-Object { $_ -match '^(FAIL|WARN) ' }).Count
 Write-Host ''
 Write-Host (L "Problems found: $bad. Report: $out" "Найдено проблем: $bad. Отчёт: $out") -ForegroundColor Cyan
-if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Start-Process notepad.exe "`"$out`""; Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }
+if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Set-QuickEdit $true; Start-Process notepad.exe "`"$out`""; Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }

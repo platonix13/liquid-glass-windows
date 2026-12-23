@@ -83,6 +83,36 @@ function Set-ExplorerBlurMica([bool]$on, [string]$dll = (Get-ExplorerBlurMicaDll
     return $true
 }
 
+# A click in a console window starts text selection (QuickEdit), and that pauses the
+# script until Esc or Enter. Switches it off or on; does nothing without a console.
+function Set-QuickEdit([bool]$on) {
+    try {
+        if (-not ('LiquidGlass.Con' -as [type])) {
+            Add-Type -Namespace LiquidGlass -Name Con -MemberDefinition @'
+[DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
+[DllImport("kernel32.dll")] static extern bool GetConsoleMode(IntPtr h, out uint m);
+[DllImport("kernel32.dll")] static extern bool SetConsoleMode(IntPtr h, uint m);
+public static uint Mode() { uint m; return GetConsoleMode(GetStdHandle(-10), out m) ? m : 0; }
+public static void QuickEdit(bool on) { uint m = Mode(); if (m != 0) SetConsoleMode(GetStdHandle(-10), (on ? m | 0x40 : m & ~0x40u) | 0x80); }
+'@
+        }
+        [LiquidGlass.Con]::QuickEdit($on)
+    } catch { }
+}
+
+# The title of the window says whether the script still works or is done.
+function Set-Title([string]$text) { try { $Host.UI.RawUI.WindowTitle = "Liquid Glass: $text" } catch { } }
+
+# Restarts the Windhawk service, but never waits for it longer than half a minute.
+function Restart-WindhawkService {
+    $svc = Get-Service Windhawk -ErrorAction SilentlyContinue
+    if (-not $svc) { return }
+    try {
+        if ($svc.Status -ne 'Stopped') { $svc.Stop(); $svc.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(15)) }
+        $svc.Start(); $svc.WaitForStatus('Running', [TimeSpan]::FromSeconds(15))
+    } catch { }
+}
+
 # Is any copy of ExplorerBlurMica registered in Windows?
 function Test-ExplorerBlurMica { Test-Path -LiteralPath 'Registry::HKEY_CLASSES_ROOT\CLSID\{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}' }
 

@@ -33,6 +33,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 # Without -Lang the installer follows the language of Windows (and forgets an old choice).
 if ($Lang) { $script:UiLang = $Lang }
 elseif ((Get-UICulture).TwoLetterISOLanguageName -eq 'ru') { $script:UiLang = 'ru' } else { $script:UiLang = 'en' }
+Set-QuickEdit $false
+Set-Title (L 'installing, please wait...' 'идёт установка, подождите...')
 $log = Join-Path $env:TEMP 'LiquidGlassWindows-install.log'
 Start-Transcript -LiteralPath $log -Force | Out-Null
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -222,6 +224,7 @@ try {
     # Menus and flyouts that are already open in memory keep the old look, so
     # Explorer and the shell hosts start again with every style loaded (no reboot needed).
     Step (L 'Restarting Explorer and the shell menus' 'Перезапуск Проводника и меню оболочки')
+    Write-Host (L '    the taskbar disappears for a moment; usually takes less than a minute' '    панель задач ненадолго исчезнет; обычно это меньше минуты')
     Restart-Explorer
     Stop-ShellHosts
     # A freshly installed Windhawk may not be ready yet: make sure the mods really
@@ -229,7 +232,7 @@ try {
     $missing = Wait-ExplorerModules $explorerLibs
     if ($missing) {
         Warn (L 'the mods are not loaded yet, restarting Windhawk...' 'моды ещё не загрузились, перезапуск Windhawk...')
-        if ($svc = Get-Service Windhawk -ErrorAction SilentlyContinue) { $svc | Restart-Service -Force -ErrorAction SilentlyContinue }
+        Restart-WindhawkService
         Restart-Explorer
         Stop-ShellHosts
         $missing = Wait-ExplorerModules $explorerLibs
@@ -241,17 +244,21 @@ try {
     if (Test-EnergySaver) { Warn (L 'Energy saver is on: Windows switches transparency off until you turn it off.' 'Включена экономия энергии: пока она работает, Windows отключает прозрачность.') }
     if ((Get-SmartAppControlState) -eq 1) { Warn (L 'Smart App Control is on and may block the mods.' 'Включён Smart App Control («Интеллектуальное управление приложениями»): он может блокировать моды.') }
     Start-ScheduledTask -TaskName 'LiquidGlassWindows'
-    Ok (L 'done, tray icon started' 'готово, значок в трее запущен')
+    Ok (L 'tray icon started' 'значок в трее запущен')
 
     Write-Host ''
-    Write-Host (L 'Done. The drop icon is in the hidden tray icons: right click it to switch Liquid Glass off or on.' 'Готово. Значок-капля в скрытых значках трея: правый клик по нему выключает и включает Liquid Glass.') -ForegroundColor Green
+    Set-Title (L 'DONE, you can close this window' 'ГОТОВО, окно можно закрыть')
+    Write-Host (L ' INSTALLATION FINISHED ' ' УСТАНОВКА ЗАВЕРШЕНА ') -ForegroundColor Black -BackgroundColor Green
+    Write-Host ''
+    Write-Host (L 'You can close this window. The drop icon is in the hidden tray icons: right click it to switch Liquid Glass off or on.' 'Это окно можно закрыть. Значок-капля в скрытых значках трея: правый клик по нему выключает и включает Liquid Glass.') -ForegroundColor Green
 } catch {
     Write-Host ''
+    Set-Title (L 'FAILED' 'ОШИБКА')
     Write-Host (L "FAILED: $($_.Exception.Message)" "ОШИБКА: $($_.Exception.Message)") -ForegroundColor Red
     Write-Host (L "Log: $log" "Журнал: $log")
     $failed = $true
 } finally {
     Stop-Transcript | Out-Null
 }
-if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Write-Host ''; Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }
+if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Set-QuickEdit $true; Write-Host ''; Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }
 if ($failed) { exit 1 }

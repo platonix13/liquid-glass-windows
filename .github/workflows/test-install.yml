@@ -41,6 +41,14 @@ jobs:
           if (Get-ExplorerBlurMicaDll) { throw 'ExplorerBlurMica from an earlier version is still there' }
           if (-not (Get-ScheduledTask LiquidGlassWindows)) { throw 'no scheduled task' }
 
+      - name: A click in the window must not pause the scripts
+        run: |
+          $test = '. .\scripts\common.ps1; Set-QuickEdit $true; $a = [LiquidGlass.Con]::Mode(); Set-QuickEdit $false; $b = [LiquidGlass.Con]::Mode(); "$a $b" | Set-Content mode.txt'
+          Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($test))) -WorkingDirectory $PWD -Wait
+          $on, $off = (Get-Content mode.txt) -split ' '
+          "console mode: $on, then $off"
+          if (-not ([int]$on -band 0x40) -or -not [int]$off -or ([int]$off -band 0x40)) { throw 'QuickEdit was not switched' }
+
       - name: Screenshots
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
