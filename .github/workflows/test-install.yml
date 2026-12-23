@@ -4,7 +4,7 @@ name: Test install and uninstall
 on:
   workflow_dispatch:
   push:
-    paths: ['src/**', 'config/**', 'tools/**', '.github/workflows/test-install.yml']
+    paths: ['src/**', 'config/**', 'tools/**', 'manual/**', 'tests/windhawk-ui.mjs', '.github/workflows/test-install.yml']
 
 permissions:
   contents: read
@@ -98,8 +98,8 @@ jobs:
       - name: The exported settings are the same as in the repository
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File tools\export-config.ps1
-          git diff --exit-code --stat -- config
-          if ($LASTEXITCODE) { git diff -- config | Select-Object -First 60; throw 'export-config.ps1 changed the config' }
+          git diff --exit-code --stat -- config manual
+          if ($LASTEXITCODE) { git diff -- config manual | Select-Object -First 60; throw 'export-config.ps1 changed the config' }
 
       - name: Screenshots
         run: |
@@ -186,6 +186,79 @@ jobs:
         with:
           name: screenshots
           path: shots
+      - if: always()
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem shots\*.png) {
+            $i = [Drawing.Image]::FromFile($f.FullName); $jpg = "$env:TEMP\$($f.BaseName).jpg"; $i.Save($jpg, 'Jpeg'); $i.Dispose()
+            "IMG $($f.BaseName) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($jpg)))"
+          }
+
+  # The way without our program: Windhawk's own window and the settings file.
+  manual:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Windhawk
+        run: |
+          $w = (Get-Content config\apps.json -Raw | ConvertFrom-Json).windhawk
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest $w.url -OutFile windhawk_setup.exe -UseBasicParsing
+          if ((Get-FileHash windhawk_setup.exe).Hash -ne $w.sha256) { throw 'checksum' }
+          Start-Process .\windhawk_setup.exe '/S /STANDARD' -Wait
+          Start-Sleep 5
+
+      - name: Install the mods in the Windhawk window
+        run: |
+          New-Item -ItemType Directory shots, ui -Force | Out-Null
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+          Copy-Item tests\windhawk-ui.mjs ui
+          Push-Location ui; npm init -y | Out-Null; npm i playwright-core@1 --no-audit --no-fund
+          node windhawk-ui.mjs "$env:ProgramFiles\Windhawk" "$env:GITHUB_WORKSPACE\config" "$env:GITHUB_WORKSPACE\shots"
+          $code = $LASTEXITCODE; Pop-Location
+          Get-Process VSCodium -ErrorAction SilentlyContinue | Stop-Process -Force
+          if ($code) { throw "windhawk-ui.mjs: $code" }
+
+      - name: Compare the settings and take pictures
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type -Namespace T -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);'
+          function Shot($name) {
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $bmp.Save("$PWD\shots\manual-$name.png")
+          }
+          function WinKey([byte]$with = 0) {
+            [T.Keys]::keybd_event(0x5B, 0, 0, [UIntPtr]::Zero)
+            if ($with) { [T.Keys]::keybd_event($with, 0, 0, [UIntPtr]::Zero); [T.Keys]::keybd_event($with, 0, 2, [UIntPtr]::Zero) }
+            [T.Keys]::keybd_event(0x5B, 0, 2, [UIntPtr]::Zero)
+          }
+          function Compare-Settings($id) {
+            $want = Get-Content "config\windhawk\settings\$id.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+            $key = Get-Item "HKLM:\SOFTWARE\Windhawk\Engine\Mods\$id\Settings"
+            $names = @($want.PSObject.Properties.Name)
+            $bad = @($names | Where-Object { $key.GetValue($_) -cne $want.$_ }) + @($key.GetValueNames() | Where-Object { $names -notcontains $_ })
+            if ($bad) { throw "$id differs: $($bad -join ', ')" }
+            "$id $((Get-ItemProperty "HKLM:\SOFTWARE\Windhawk\Engine\Mods\$id").Version): $($names.Count) settings, all the same"
+          }
+          $ids = (Get-Content config\windhawk\mods.json -Raw | ConvertFrom-Json).mods.id
+          'pasted in the Windhawk window:'; Compare-Settings $ids[0]
+          Start-Process regedit.exe '/s manual\LiquidGlass.reg' -Wait
+          'from the settings file:'; $ids | ForEach-Object { Compare-Settings $_ }
+          Start-Sleep 5; Shot 'before-restart'
+          # Instead of signing out and in.
+          Get-Process explorer, StartMenuExperienceHost, ShellExperienceHost, SearchHost, ShellHost -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 12
+          explorer.exe C:\Windows; Start-Sleep 6; Shot 'explorer'
+          (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2; Shot 'taskbar'
+          WinKey; Start-Sleep 4; Shot 'start'; WinKey; Start-Sleep 1
+          WinKey 0x41; Start-Sleep 4; Shot 'quick-settings'; WinKey 0x41
+
       - if: always()
         run: |
           Add-Type -AssemblyName System.Drawing

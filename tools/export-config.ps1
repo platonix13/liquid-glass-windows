@@ -1,6 +1,7 @@
 ﻿# Saves the current look of this PC into the repository's config folder:
 #   config\windhawk\mods.json            - which Windhawk mods, versions, checksums
 #   config\windhawk\settings\<id>.json   - every setting of each mod
+# and manual\LiquidGlass.reg, the same settings for people who install the mods in Windhawk themselves.
 # Run it after you change something in Windhawk, then commit the config folder.
 # Reading HKLM needs no admin rights.
 param(
@@ -35,6 +36,24 @@ function Write-Json($obj, $path) {
 
 $old = (Get-Content -LiteralPath (Join-Path $cfg 'windhawk\mods.json') -Raw -Encoding UTF8 | ConvertFrom-Json).mods
 $mods = @()
+$text = @'
+Windows Registry Editor Version 5.00
+
+; Liquid Glass for Windows 11: settings for five Windhawk mods and the dark theme.
+; https://github.com/platonix13/liquid-glass-windows
+; Install the mods in Windhawk first, then open this file. It has no programs or
+; commands in it, only settings.
+
+; Dark theme, transparency, centred taskbar
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize]
+"AppsUseLightTheme"=dword:00000000
+"SystemUsesLightTheme"=dword:00000000
+"EnableTransparency"=dword:00000001
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced]
+"TaskbarAl"=dword:00000001
+
+'@ -replace "`r", ''
 foreach ($id in $ModIds) {
     $key = Join-Path $modsKey $id
     if (-not (Test-Path -LiteralPath $key)) { Write-Warning "$id is not installed, skipped"; continue }
@@ -59,7 +78,19 @@ foreach ($id in $ModIds) {
     $sk.GetValueNames() | Sort-Object { [regex]::Replace($_, '\d+', { param($x) $x.Value.PadLeft(4, '0') }) } |
         ForEach-Object { $values[$_] = $sk.GetValue($_) }
     Write-Json $values (Join-Path $setDir "$id.json")
+
+    # The line with "-" removes the default settings of the mod first.
+    $root = "HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\$id"
+    $text += "`n; $id`n[-$root\Settings]`n`n[$root\Settings]`n"
+    foreach ($n in $values.Keys) {
+        $v = $values[$n]
+        $v = if ($v -is [int]) { 'dword:{0:x8}' -f $v } else { '"' + $v.Replace('\', '\\').Replace('"', '\"') + '"' }
+        $text += "`"$n`"=$v`n"
+    }
+    # Tells the running Windhawk to read the settings again.
+    $text += "`n[$root]`n`"SettingsChangeTime`"=dword:00000001`n"
 }
 Write-Json ([ordered]@{ mods = $mods }) (Join-Path $cfg 'windhawk\mods.json')
+[IO.File]::WriteAllText((Join-Path $RepoRoot 'manual\LiquidGlass.reg'), $text.Replace("`n", "`r`n"), [Text.Encoding]::ASCII)
 
 "Exported $($mods.Count) mods to $cfg"

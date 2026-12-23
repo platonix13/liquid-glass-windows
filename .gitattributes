@@ -7,3 +7,4 @@
 *.ttf binary
 *.cs text
 *.ico binary
+*.reg text eol=crlf
