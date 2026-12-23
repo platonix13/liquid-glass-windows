@@ -1,0 +1,125 @@
+name: Test install and uninstall
+
+# Installs everything on a throwaway Windows machine, checks it, then removes it.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/**', 'config/**', 'scripts/**', '*.cmd', '.github/workflows/test-install.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Machine
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          Get-Process explorer, StartMenuExperienceHost, ShellExperienceHost, ShellHost -ErrorAction SilentlyContinue | Format-Table Name, Id, SessionId
+          "this session: $((Get-Process -Id $PID).SessionId)"
+
+      - name: Install
+        run: |
+          cmd /c "install.cmd -NoPause -Lang en -KeepTaskbar"
+          if ($LASTEXITCODE) { throw "install.cmd: $LASTEXITCODE" }
+
+      - name: Check
+        run: |
+          cmd /c "check.cmd -NoPause"
+          . .\scripts\common.ps1
+          $wh = Get-WindhawkPaths
+          $on = @(Get-ChildItem $wh.ModsKey | Where-Object { (Get-ItemProperty $_.PSPath).Disabled -eq 0 }).Count
+          $want = (Get-Content config\windhawk\mods.json -Raw | ConvertFrom-Json).mods.Count
+          if ($on -ne $want) { throw "mods switched on: $on, expected $want" }
+          if (Get-ExplorerBlurMicaDll) { throw 'ExplorerBlurMica from an earlier version is still there' }
+          if (-not (Get-ScheduledTask LiquidGlassWindows)) { throw 'no scheduled task' }
+
+      - name: A click in the window must not pause the scripts
+        run: |
+          $test = '. .\scripts\common.ps1; Set-QuickEdit $true; $a = [LiquidGlass.Con]::Mode(); Set-QuickEdit $false; $b = [LiquidGlass.Con]::Mode(); "$a $b" | Set-Content mode.txt'
+          Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($test))) -WorkingDirectory $PWD -Wait
+          $on, $off = (Get-Content mode.txt) -split ' '
+          "console mode: $on, then $off"
+          if (-not ([int]$on -band 0x40) -or -not [int]$off -or ([int]$off -band 0x40)) { throw 'QuickEdit was not switched' }
+
+      - name: Screenshots
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type -Namespace T -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);'
+          New-Item -ItemType Directory shots | Out-Null
+          function Shot($name) {
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $bmp.Save("$PWD\shots\$name.png")
+          }
+          function WinKey([byte]$with = 0) {
+            [T.Keys]::keybd_event(0x5B, 0, 0, [UIntPtr]::Zero)
+            if ($with) { [T.Keys]::keybd_event($with, 0, 0, [UIntPtr]::Zero); [T.Keys]::keybd_event($with, 0, 2, [UIntPtr]::Zero) }
+            [T.Keys]::keybd_event(0x5B, 0, 2, [UIntPtr]::Zero)
+          }
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+          Start-Sleep 3
+          Shot 'explorer'
+          (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
+          Shot 'taskbar'
+          WinKey; Start-Sleep 4; Shot 'start'; WinKey; Start-Sleep 1
+          WinKey 0x41; Start-Sleep 4; Shot 'quick-settings'; WinKey 0x41
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+
+      - name: Switch off and on
+        run: |
+          foreach ($want in 'off', 'on') {
+            powershell -NoProfile -ExecutionPolicy Bypass -File "$env:ProgramFiles\LiquidGlassWindows\app\LiquidGlass.ps1" -Action $want
+            $got = powershell -NoProfile -ExecutionPolicy Bypass -File "$env:ProgramFiles\LiquidGlassWindows\app\LiquidGlass.ps1" -Action status
+            if ($got -ne $want) { throw "state: $got, expected $want" }
+          }
+
+      - name: Install again
+        run: |
+          cmd /c "install.cmd -NoPause"
+          if ($LASTEXITCODE) { throw "install.cmd: $LASTEXITCODE" }
+
+      - name: Uninstall with the mods
+        run: |
+          cmd /c "uninstall.cmd -RemoveMods -NoPause"
+          if ($LASTEXITCODE) { throw "uninstall.cmd: $LASTEXITCODE" }
+          . .\scripts\common.ps1
+          $wh = Get-WindhawkPaths
+          $left = @()
+          foreach ($id in 'windows-11-taskbar-styler', 'taskbar-dock-animation', 'windows-11-start-menu-styler', 'windows-11-notification-center-styler', 'windows-11-file-explorer-styler') {
+            if (Test-Path (Join-Path $wh.ModsKey $id)) { $left += "key $id" }
+            if (Get-ChildItem $wh.ModsDir -Filter "$id*") { $left += "dll $id" }
+          }
+          if (Test-Path "$env:ProgramFiles\LiquidGlassWindows") { $left += 'program folder' }
+          if (Test-Path 'HKLM:\SOFTWARE\LiquidGlassWindows') { $left += 'state key' }
+          if (Get-ScheduledTask LiquidGlassWindows -ErrorAction SilentlyContinue) { $left += 'scheduled task' }
+          if (Test-Path 'Registry::HKEY_CLASSES_ROOT\CLSID\{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}') { $left += 'ExplorerBlurMica registration' }
+          if ($left) { throw "left behind: $($left -join ', ')" }
+          'nothing left behind'
+
+      - uses: actions/checkout@v4
+        with:
+          ref: fd230de528238a98c82fac56b73c99ad0e2da56c   # the last version that installed ExplorerBlurMica
+          path: old
+
+      - name: Update from the version with ExplorerBlurMica
+        run: |
+          cmd /c "old\install.cmd -NoPause -Lang en -KeepTaskbar"
+          if ($LASTEXITCODE) { throw "old install.cmd: $LASTEXITCODE" }
+          . .\scripts\common.ps1
+          if (-not (Test-ExplorerBlurMica)) { throw 'the old version did not register ExplorerBlurMica' }
+          cmd /c "install.cmd -NoPause -Lang en -KeepTaskbar"
+          if ($LASTEXITCODE) { throw "install.cmd: $LASTEXITCODE" }
+          if ((Test-ExplorerBlurMica) -or (Get-ExplorerBlurMicaDll)) { throw 'ExplorerBlurMica is still there' }
+          cmd /c "check.cmd -NoPause"

@@ -13,7 +13,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 
 function Get-Manifest {
     $mods = (Get-Content -LiteralPath (Join-Path $Root 'config\windhawk\mods.json') -Raw -Encoding UTF8 | ConvertFrom-Json).mods
-    [pscustomobject]@{ ModIds = @($mods | ForEach-Object { $_.id }) }
+    [pscustomobject]@{ ModIds = @($mods | Where-Object { Test-ModSupported $_ } | ForEach-Object { $_.id }) }
 }
 
 function Get-LiquidGlassState {
@@ -46,8 +46,6 @@ function Set-LiquidGlass([bool]$on) {
         New-ItemProperty -LiteralPath $k -Name Disabled -PropertyType DWord -Value ([int](-not $on)) -Force | Out-Null
         Update-ModStamp $k
     }
-    # Glass File Explorer windows: takes effect in windows opened after Explorer restarts.
-    [void](Set-ExplorerBlurMica $on)
     if (-not (Test-Path -LiteralPath $script:StateKey)) { New-Item -Path $script:StateKey -Force | Out-Null }
     New-ItemProperty -LiteralPath $script:StateKey -Name Enabled -PropertyType DWord -Value ([int]$on) -Force | Out-Null
 }
@@ -106,6 +104,15 @@ public class LgDarkColors : ProfessionalColorTable {
     public override Color SeparatorLight { get { return Line; } }
 }
 '@
+# This script runs with admin rights and Explorer does not, so Windows would drop
+# Explorer's "TaskbarCreated" message and the icon would not come back after Explorer
+# restarts. Let that one message through (1 = MSGFLT_ADD).
+Add-Type -Namespace LiquidGlass -Name Messages -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern uint RegisterWindowMessage(string name);
+[DllImport("user32.dll")] public static extern bool ChangeWindowMessageFilter(uint message, uint flag);
+'@
+[void][LiquidGlass.Messages]::ChangeWindowMessageFilter([LiquidGlass.Messages]::RegisterWindowMessage('TaskbarCreated'), 1)
+
 $tray = New-Object Windows.Forms.NotifyIcon
 $menu = New-Object Windows.Forms.ContextMenuStrip
 $menu.Renderer = New-Object Windows.Forms.ToolStripProfessionalRenderer (New-Object LgDarkColors)
@@ -138,7 +145,7 @@ function Switch-To([bool]$on) {
         Set-LiquidGlass $on
         Update-Tray
         $msg = $(if ($on) { L 'Liquid Glass is on.' 'Оформление Liquid Glass включено.' } else { L 'Mods are off, Windows looks plain.' 'Моды выключены, Windows в обычном виде.' })
-        if (Get-ExplorerBlurMicaDll) { $msg += ' ' + (L 'File Explorer windows change after Explorer restarts.' 'Окна Проводника сменят вид после перезапуска Проводника.') }
+        $msg += ' ' + (L 'File Explorer windows change after Explorer restarts.' 'Окна Проводника сменят вид после перезапуска Проводника.')
         $tray.ShowBalloonTip(2500, 'Liquid Glass', $msg, 'Info')
     } catch {
         $tray.ShowBalloonTip(5000, 'Liquid Glass', ((L 'Failed: ' 'Не получилось: ') + $_.Exception.Message), 'Error')
@@ -149,10 +156,7 @@ $itemOff.add_Click({ Switch-To $false })
 $itemOn.add_Click({ Switch-To $true })
 $tray.add_DoubleClick({ Switch-To ((Get-LiquidGlassState) -ne 'on') })
 $itemExplorer.add_Click({
-    Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
-    # Windows restarts the shell by itself; start it only if that did not happen.
-    for ($i = 0; $i -lt 20 -and -not (Get-Process explorer -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 250 }
-    if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process "$env:WINDIR\explorer.exe" }
+    Restart-Explorer
 })
 $itemWindhawk.add_Click({ $wh = Get-WindhawkPaths; if ($wh) { Start-Unelevated $wh.Exe } })
 $itemExit.add_Click({ $tray.Visible = $false; [Windows.Forms.Application]::Exit() })

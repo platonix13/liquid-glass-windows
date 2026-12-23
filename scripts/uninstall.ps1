@@ -14,28 +14,21 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     return
 }
 . (Join-Path $Repo 'scripts\common.ps1')
+Set-QuickEdit $false
+Set-Title (L 'removing, please wait...' 'идёт удаление, подождите...')
 
 try {
     $manifest = Get-Content -LiteralPath (Join-Path $Repo 'config\windhawk\mods.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $wh = Get-WindhawkPaths
+    $installed = @()
     if ($wh) {
         foreach ($mod in $manifest.mods) {
             $key = Join-Path $wh.ModsKey $mod.id
             if (-not (Test-Path -LiteralPath $key)) { continue }
             New-ItemProperty -LiteralPath $key -Name Disabled -PropertyType DWord -Value 1 -Force | Out-Null
             Update-ModStamp $key
-            if ($RemoveMods) {
-                $lib = (Get-ItemProperty -LiteralPath $key).LibraryFileName
-                Start-Sleep -Seconds 2   # let Windhawk unload it first
-                Remove-Item -LiteralPath $key -Recurse -Force
-                if ($lib) { Remove-Item -LiteralPath (Join-Path $wh.ModsDir $lib) -Force -ErrorAction SilentlyContinue }
-                Remove-Item -LiteralPath (Join-Path $wh.SourceDir "$($mod.id).wh.cpp") -Force -ErrorAction SilentlyContinue
-                if (Test-Path -LiteralPath $wh.Profile) {
-                    $p = Get-Content -LiteralPath $wh.Profile -Raw | ConvertFrom-Json
-                    if ($p.mods.PSObject.Properties[$mod.id]) { $p.mods.PSObject.Properties.Remove($mod.id); Write-Utf8NoBom $wh.Profile ($p | ConvertTo-Json -Depth 10 -Compress) }
-                }
-                Write-Host (L "removed $($mod.id)" "удалён $($mod.id)")
-            } else { Write-Host (L "switched off $($mod.id)" "выключен $($mod.id)") }
+            $installed += $mod.id
+            Write-Host (L "switched off $($mod.id)" "выключен $($mod.id)")
         }
     }
 
@@ -43,18 +36,45 @@ try {
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     Unregister-ScheduledTask -TaskName 'LiquidGlassWindows' -Confirm:$false -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Liquid Glass.lnk') -Force -ErrorAction SilentlyContinue
-    # Glass File Explorer: unregister, then restart Explorer so the DLL is free to delete.
-    if (Set-ExplorerBlurMica $false) { Restart-Explorer; Start-Sleep -Seconds 2; Write-Host (L 'ExplorerBlurMica switched off' 'ExplorerBlurMica выключен') }
-    $dir = $null
-    if (Test-Path -LiteralPath $script:StateKey) { $dir = (Get-ItemProperty -LiteralPath $script:StateKey).InstallDir; Remove-Item -LiteralPath $script:StateKey -Recurse -Force }
-    if ($dir -and (Test-Path -LiteralPath $dir) -and (Resolve-Path $Repo).Path.TrimEnd('\') -ne $dir.TrimEnd('\')) {
-        Remove-Item -LiteralPath $dir -Recurse -Force
+
+    # Unregister ExplorerBlurMica (earlier versions installed it), let Windhawk unload the mods, then restart
+    # the shell: after that no DLL is in use and all of them can be deleted.
+    if (Set-ExplorerBlurMica $false) { Write-Host (L 'ExplorerBlurMica switched off' 'ExplorerBlurMica выключен') }
+    Start-Sleep -Seconds 2
+    Restart-Explorer
+    Stop-ShellHosts
+    Start-Sleep -Seconds 2
+
+    if ($RemoveMods) {
+        foreach ($id in $installed) {
+            $key = Join-Path $wh.ModsKey $id
+            $lib = (Get-ItemProperty -LiteralPath $key).LibraryFileName
+            Remove-Item -LiteralPath $key -Recurse -Force
+            if ($lib) { Remove-Files (Join-Path $wh.ModsDir $lib) }
+            Remove-Files (Join-Path $wh.SourceDir "$id.wh.cpp")
+            Write-Host (L "removed $id" "удалён $id")
+        }
+        # The list of mods in the Windhawk window (a fresh profile has no "mods" yet).
+        if ($installed -and (Test-Path -LiteralPath $wh.Profile)) {
+            $p = Get-Content -LiteralPath $wh.Profile -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($p -and $p.PSObject.Properties['mods'] -and $p.mods) {
+                foreach ($id in $installed) { $p.mods.PSObject.Properties.Remove($id) }
+                Write-Utf8NoBom $wh.Profile ($p | ConvertTo-Json -Depth 10 -Compress)
+            }
+        }
     }
+
+    $dir = (Get-ItemProperty -LiteralPath $script:StateKey -ErrorAction SilentlyContinue).InstallDir
+    if ($dir -and (Resolve-Path $Repo).Path.TrimEnd('\') -ne $dir.TrimEnd('\')) { Remove-Files $dir }
+    # Last, so that a second run still knows the folder if something above failed.
+    if (Test-Path -LiteralPath $script:StateKey) { Remove-Item -LiteralPath $script:StateKey -Recurse -Force }
     Write-Host ''
-    Write-Host (L 'Liquid Glass removed.' 'Liquid Glass удалён.') -ForegroundColor Green
+    Set-Title (L 'REMOVED, you can close this window' 'УДАЛЕНО, окно можно закрыть')
+    Write-Host (L ' LIQUID GLASS REMOVED ' ' LIQUID GLASS УДАЛЁН ') -ForegroundColor Black -BackgroundColor Green
 } catch {
+    Set-Title (L 'FAILED' 'ОШИБКА')
     Write-Host (L "FAILED: $($_.Exception.Message)" "ОШИБКА: $($_.Exception.Message)") -ForegroundColor Red
     $failed = $true
 }
-if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }
+if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Set-QuickEdit $true; Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }
 if ($failed) { exit 1 }

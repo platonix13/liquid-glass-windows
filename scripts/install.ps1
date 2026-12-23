@@ -1,5 +1,5 @@
 ﻿# Liquid Glass for Windows 11 - installer.
-# Installs Windhawk (when missing), the four Windhawk mods with their settings,
+# Installs Windhawk (when missing), the five Windhawk mods with their settings,
 # the dark look, and the tray icon that switches the mods on and off.
 # Safe to run again: it only brings things back to the state stored in the
 # config folder.
@@ -33,6 +33,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 # Without -Lang the installer follows the language of Windows (and forgets an old choice).
 if ($Lang) { $script:UiLang = $Lang }
 elseif ((Get-UICulture).TwoLetterISOLanguageName -eq 'ru') { $script:UiLang = 'ru' } else { $script:UiLang = 'en' }
+Set-QuickEdit $false
+Set-Title (L 'installing, please wait...' 'идёт установка, подождите...')
 $log = Join-Path $env:TEMP 'LiquidGlassWindows-install.log'
 Start-Transcript -LiteralPath $log -Force | Out-Null
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -43,11 +45,23 @@ New-Item -ItemType Directory -Force -Path $dl | Out-Null
 function Step([string]$text) { Write-Host ''; Write-Host "==> $text" -ForegroundColor Cyan }
 function Ok([string]$text) { Write-Host "    $text" -ForegroundColor Green }
 
+# Downloads a file. A server can fail for a moment: three attempts before giving up.
+function Get-File([string]$url, [string]$out) {
+    for ($i = 1; ; $i++) {
+        try { Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing; return }
+        catch {
+            if ($i -ge 3) { throw (L "Could not download $url. $($_.Exception.Message)" "Не удалось скачать $url. $($_.Exception.Message)") }
+            Warn (L 'the download failed, trying again...' 'не удалось скачать, пробую ещё раз...')
+            Start-Sleep -Seconds (5 * $i)
+        }
+    }
+}
+
 # Downloads a file and refuses it unless its SHA-256 matches.
 function Get-Verified([string]$url, [string]$sha256, [string]$name) {
     $out = Join-Path $dl $name
     if (-not ((Test-Path -LiteralPath $out) -and (Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash -eq $sha256)) {
-        Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing
+        Get-File $url $out
     }
     $got = (Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash
     if ($sha256 -and $got -ne $sha256) { Remove-Item -LiteralPath $out -Force; throw (L "Checksum mismatch for $url" "Контрольная сумма не совпала: $url") }
@@ -56,10 +70,19 @@ function Get-Verified([string]$url, [string]$sha256, [string]$name) {
 
 function Start-Unelevated([string]$exe) { Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList "`"$exe`"" }
 
+function Warn([string]$text) { Write-Host "    $text" -ForegroundColor Yellow }
+
 $apps = Get-Content -LiteralPath (Join-Path $Repo 'config\apps.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $manifest = Get-Content -LiteralPath (Join-Path $Repo 'config\windhawk\mods.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 
 try {
+    # With another account's password in the admin prompt, the theme, the taskbar
+    # settings and the tray icon would go to that account.
+    $signedIn = (Get-CimInstance Win32_ComputerSystem).UserName
+    if ($signedIn -and $signedIn -ne "$env:USERDOMAIN\$env:USERNAME") {
+        Warn (L 'Running under another account: the theme and the tray icon will be set up for it, not for the signed-in user.' 'Установка идёт от другой учётной записи: тема и значок в трее настроятся для неё, а не для вошедшего пользователя.')
+    }
+
     # --- Windhawk ------------------------------------------------------------
     Step 'Windhawk'
     $wh = Get-WindhawkPaths
@@ -87,10 +110,16 @@ try {
         if (-not (Test-Path -LiteralPath $dst) -and (Test-Path -LiteralPath $src)) { Copy-Item -LiteralPath $src -Destination $dst }
     }
     $profileObj = $null
-    if (Test-Path -LiteralPath $wh.Profile) { $profileObj = Get-Content -LiteralPath $wh.Profile -Raw | ConvertFrom-Json }
+    if (Test-Path -LiteralPath $wh.Profile) { $profileObj = Get-Content -LiteralPath $wh.Profile -Raw -Encoding UTF8 | ConvertFrom-Json }
 
+    $explorerLibs = @()
     foreach ($mod in $manifest.mods) {
         $id = $mod.id; $key = Join-Path $wh.ModsKey $id
+        if (-not (Test-ModSupported $mod)) {
+            if (Test-Path -LiteralPath $key) { New-ItemProperty -LiteralPath $key -Name Disabled -PropertyType DWord -Value 1 -Force | Out-Null; Update-ModStamp $key }
+            Warn (L "${id}: skipped, needs Windows 11 22H2 or newer" "${id}: пропущен, нужна Windows 11 22H2 или новее")
+            continue
+        }
         $base = "https://mods.windhawk.net/mods/$id/$($mod.version)"
         # Library: reuse the installed file when it is exactly this version.
         $lib = $null
@@ -106,12 +135,13 @@ try {
             $lib = '{0}_{1}_{2}.dll' -f $id, $mod.version, (Get-Random -Minimum 100000 -Maximum 999999)
             Copy-Item -LiteralPath $file -Destination (Join-Path $wh.ModsDir $lib)
         }
+        if ($mod.include -eq 'explorer.exe') { $explorerLibs += $lib }
         $srcFile = Join-Path $wh.SourceDir "$id.wh.cpp"
         $srcText = $null
         if (Test-Path -LiteralPath $srcFile) { $srcText = [IO.File]::ReadAllText($srcFile) }
         if (-not $srcText -or $srcText -notmatch ('(?m)^// @version\s+' + [regex]::Escape($mod.version) + '\s*$')) {
             $tmp = Join-Path $dl "$id.wh.cpp"
-            Invoke-WebRequest -Uri "$base.wh.cpp" -OutFile $tmp -UseBasicParsing
+            Get-File "$base.wh.cpp" $tmp
             $t = [IO.File]::ReadAllText($tmp)
             if ($t -notmatch ('(?m)^// @id\s+' + [regex]::Escape($id) + '\s*$')) { throw (L "Unexpected source for $id" "Неожиданный исходник мода $id") }
             Copy-Item -LiteralPath $tmp -Destination $srcFile -Force
@@ -147,25 +177,12 @@ try {
     }
     if ($profileObj) { Write-Utf8NoBom $wh.Profile ($profileObj | ConvertTo-Json -Depth 10 -Compress) }
 
-    # --- ExplorerBlurMica: glass File Explorer windows --------------------------
-    Step (L 'File Explorer glass (ExplorerBlurMica)' 'Стеклянный Проводник (ExplorerBlurMica)')
-    $ebm = $apps.explorerBlurMica
-    $ebmDir = Join-Path $InstallDir 'ExplorerBlurMica'
-    $ebmDll = Join-Path $ebmDir 'ExplorerBlurMica.dll'
-    New-Item -ItemType Directory -Force -Path $ebmDir | Out-Null
-    if (-not ((Test-Path -LiteralPath $ebmDll) -and (Get-FileHash -LiteralPath $ebmDll -Algorithm SHA256).Hash -eq $ebm.dllSha256)) {
-        $zip = Get-Verified $ebm.url $ebm.sha256 'ExplorerBlurMica.zip'
-        $x = Join-Path $dl 'ExplorerBlurMica'
-        if (Test-Path -LiteralPath $x) { Remove-Item -LiteralPath $x -Recurse -Force }
-        Expand-Archive -LiteralPath $zip -DestinationPath $x -Force
-        $f = Get-ChildItem -LiteralPath $x -Recurse -Filter 'ExplorerBlurMica.dll' | Select-Object -First 1
-        if (-not $f -or (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash -ne $ebm.dllSha256) { throw (L "Checksum mismatch for $($ebm.url)" "Контрольная сумма не совпала: $($ebm.url)") }
-        Copy-Item -LiteralPath $f.FullName -Destination $ebmDll -Force
-    }
-    # The DLL reads config.ini from its own folder.
-    Copy-Item -LiteralPath (Join-Path $Repo 'config\explorerblurmica\config.ini') -Destination $ebmDir -Force
-    [void](Set-ExplorerBlurMica $true $ebmDll)
-    Ok (L "ExplorerBlurMica $($ebm.version)" "ExplorerBlurMica $($ebm.version)")
+    # --- ExplorerBlurMica from earlier versions --------------------------------
+    # File Explorer Styler replaces it: with both, the command bar turns black on
+    # current builds. Unregistered here, deleted once Explorer has restarted.
+    $oldEbm = Join-Path $InstallDir 'ExplorerBlurMica'
+    $oldDll = Join-Path $oldEbm 'ExplorerBlurMica.dll'
+    if (Test-Path -LiteralPath $oldDll) { [void](Set-ExplorerBlurMica $false $oldDll) }
 
     # --- Windows look --------------------------------------------------------
     Step (L 'Windows settings' 'Настройки Windows')
@@ -224,23 +241,41 @@ try {
     # Menus and flyouts that are already open in memory keep the old look, so
     # Explorer and the shell hosts start again with every style loaded (no reboot needed).
     Step (L 'Restarting Explorer and the shell menus' 'Перезапуск Проводника и меню оболочки')
+    Write-Host (L '    the taskbar disappears for a moment; usually takes less than a minute' '    панель задач ненадолго исчезнет; обычно это меньше минуты')
     Restart-Explorer
-    foreach ($n in 'StartMenuExperienceHost', 'ShellExperienceHost', 'SearchHost', 'ShellHost') {
-        Get-Process $n -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Stop-ShellHosts
+    # A freshly installed Windhawk may not be ready yet: make sure the mods really
+    # got into Explorer, and restart the service and the shell once if they did not.
+    $missing = Wait-ExplorerModules $explorerLibs
+    if ($missing) {
+        Warn (L 'the mods are not loaded yet, restarting Windhawk...' 'моды ещё не загрузились, перезапуск Windhawk...')
+        Restart-WindhawkService
+        Restart-Explorer
+        Stop-ShellHosts
+        $missing = Wait-ExplorerModules $explorerLibs
     }
-    Start-Sleep -Seconds 3
+    if ($missing) { Warn (L "Explorer did not load: $($missing -join ', '). Run check.cmd to see why." "Проводник не загрузил: $($missing -join ', '). Запустите check.cmd, он покажет причину.") }
+    elseif ($explorerLibs) { Ok (L 'the Explorer mods are loaded' 'моды Проводника загружены') }
+    if (Test-Path -LiteralPath $oldEbm) { Remove-Files $oldEbm }
+    if (Test-ExplorerBlurMica) { Warn (L 'Another copy of ExplorerBlurMica is registered: remove it, or File Explorer can get a black command bar.' 'Зарегистрирована другая копия ExplorerBlurMica: удалите её, иначе панель команд Проводника может стать чёрной.') }
+    if (Test-EnergySaver) { Warn (L 'Energy saver is on: Windows switches transparency off until you turn it off.' 'Включена экономия энергии: пока она работает, Windows отключает прозрачность.') }
+    if ((Get-SmartAppControlState) -eq 1) { Warn (L 'Smart App Control is on and may block the mods.' 'Включён Smart App Control («Интеллектуальное управление приложениями»): он может блокировать моды.') }
     Start-ScheduledTask -TaskName 'LiquidGlassWindows'
-    Ok (L 'done, tray icon started' 'готово, значок в трее запущен')
+    Ok (L 'tray icon started' 'значок в трее запущен')
 
     Write-Host ''
-    Write-Host (L 'Done. The drop icon is in the hidden tray icons: right click it to switch Liquid Glass off or on.' 'Готово. Значок-капля в скрытых значках трея: правый клик по нему выключает и включает Liquid Glass.') -ForegroundColor Green
+    Set-Title (L 'DONE, you can close this window' 'ГОТОВО, окно можно закрыть')
+    Write-Host (L ' INSTALLATION FINISHED ' ' УСТАНОВКА ЗАВЕРШЕНА ') -ForegroundColor Black -BackgroundColor Green
+    Write-Host ''
+    Write-Host (L 'You can close this window. The drop icon is in the hidden tray icons: right click it to switch Liquid Glass off or on.' 'Это окно можно закрыть. Значок-капля в скрытых значках трея: правый клик по нему выключает и включает Liquid Glass.') -ForegroundColor Green
 } catch {
     Write-Host ''
+    Set-Title (L 'FAILED' 'ОШИБКА')
     Write-Host (L "FAILED: $($_.Exception.Message)" "ОШИБКА: $($_.Exception.Message)") -ForegroundColor Red
     Write-Host (L "Log: $log" "Журнал: $log")
     $failed = $true
 } finally {
     Stop-Transcript | Out-Null
 }
-if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Write-Host ''; Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }
+if ($Host.Name -eq 'ConsoleHost' -and -not $NoPause) { Set-QuickEdit $true; Write-Host ''; Read-Host (L 'Press Enter to close' 'Нажмите Enter, чтобы закрыть') | Out-Null }
 if ($failed) { exit 1 }

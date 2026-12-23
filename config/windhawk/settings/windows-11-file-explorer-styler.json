@@ -1,0 +1,47 @@
+[
+    {
+        "name":  "backgroundTranslucentEffect",
+        "kind":  "String",
+        "value":  "acrylicblur"
+    },
+    {
+        "name":  "backgroundTranslucentEffectRegion",
+        "kind":  "String",
+        "value":  ""
+    },
+    {
+        "name":  "controlStyles[0].styles[0]",
+        "kind":  "String",
+        "value":  ""
+    },
+    {
+        "name":  "controlStyles[0].target",
+        "kind":  "String",
+        "value":  ""
+    },
+    {
+        "name":  "explorerFrameContainerHeight",
+        "kind":  "DWord",
+        "value":  0
+    },
+    {
+        "name":  "styleConstants[0]",
+        "kind":  "String",
+        "value":  ""
+    },
+    {
+        "name":  "theme",
+        "kind":  "String",
+        "value":  "Translucent Explorer11"
+    },
+    {
+        "name":  "themeResourceVariables[0]",
+        "kind":  "String",
+        "value":  ""
+    },
+    {
+        "name":  "xamlDiagnosticsHandling",
+        "kind":  "String",
+        "value":  "block"
+    }
+]

@@ -64,7 +64,8 @@ Remove-Variable saved
 
 function L([string]$en, [string]$ru) { if ($script:UiLang -eq 'ru') { $ru } else { $en } }
 
-# ExplorerBlurMica (glass File Explorer windows) lives in <InstallDir>\ExplorerBlurMica.
+# ExplorerBlurMica made File Explorer glass in earlier versions; now it is only removed.
+# It lives in <InstallDir>\ExplorerBlurMica.
 function Get-ExplorerBlurMicaDll {
     $dir = (Get-ItemProperty -LiteralPath $script:StateKey -ErrorAction SilentlyContinue).InstallDir
     if (-not $dir) { return $null }
@@ -82,9 +83,100 @@ function Set-ExplorerBlurMica([bool]$on, [string]$dll = (Get-ExplorerBlurMicaDll
     return $true
 }
 
+# A click in a console window starts text selection (QuickEdit), and that pauses the
+# script until Esc or Enter. Switches it off or on; does nothing without a console.
+function Set-QuickEdit([bool]$on) {
+    try {
+        if (-not ('LiquidGlass.Con' -as [type])) {
+            Add-Type -Namespace LiquidGlass -Name Con -MemberDefinition @'
+[DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
+[DllImport("kernel32.dll")] static extern bool GetConsoleMode(IntPtr h, out uint m);
+[DllImport("kernel32.dll")] static extern bool SetConsoleMode(IntPtr h, uint m);
+public static uint Mode() { uint m; return GetConsoleMode(GetStdHandle(-10), out m) ? m : 0; }
+public static void QuickEdit(bool on) { uint m = Mode(); if (m != 0) SetConsoleMode(GetStdHandle(-10), (on ? m | 0x40 : m & ~0x40u) | 0x80); }
+'@
+        }
+        [LiquidGlass.Con]::QuickEdit($on)
+    } catch { }
+}
+
+# The title of the window says whether the script still works or is done.
+function Set-Title([string]$text) { try { $Host.UI.RawUI.WindowTitle = "Liquid Glass: $text" } catch { } }
+
+# Restarts the Windhawk service, but never waits for it longer than half a minute.
+function Restart-WindhawkService {
+    $svc = Get-Service Windhawk -ErrorAction SilentlyContinue
+    if (-not $svc) { return }
+    try {
+        if ($svc.Status -ne 'Stopped') { $svc.Stop(); $svc.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(15)) }
+        $svc.Start(); $svc.WaitForStatus('Running', [TimeSpan]::FromSeconds(15))
+    } catch { }
+}
+
+# Can this mod work on this Windows? On 21H2 (build 22000) the taskbar mods can hide the
+# app buttons, and File Explorer does not get any glass.
+function Test-ModSupported($mod) { -not $mod.minBuild -or [Environment]::OSVersion.Version.Build -ge $mod.minBuild }
+
+# Is any copy of ExplorerBlurMica registered in Windows?
+function Test-ExplorerBlurMica { Test-Path -LiteralPath 'Registry::HKEY_CLASSES_ROOT\CLSID\{887D3A6A-502E-4AF5-9CE6-D515E12AFE89}' }
+
+# Deletes a file or a folder. A DLL can stay in use for a few seconds, so it tries
+# again, and then says what is left instead of stopping.
+function Remove-Files([string]$path) {
+    for ($i = 0; $i -lt 5 -and (Test-Path -LiteralPath $path); $i++) {
+        if ($i) { Start-Sleep -Seconds 2 }
+        Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if (Test-Path -LiteralPath $path) { Write-Host (L "still in use, delete it after a restart: $path" "ещё занято, удалите после перезагрузки: $path") -ForegroundColor Yellow }
+}
+
 # Restarts Explorer (Windows starts it again by itself; started here only if it did not).
 function Restart-Explorer {
-    Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
-    for ($i = 0; $i -lt 20 -and -not (Get-Process explorer -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 250 }
+    $old = @(Get-Process explorer -ErrorAction SilentlyContinue)
+    $old | Stop-Process -Force -ErrorAction SilentlyContinue
+    # Wait for the old ones to go, or they would be taken for the new Explorer below.
+    if ($old) { $old | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue }
+    for ($i = 0; $i -lt 40 -and -not (Get-Process explorer -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 250 }
     if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process "$env:WINDIR\explorer.exe" }
+}
+
+# Closes the Start menu, search and flyout hosts; Windows starts them again when needed.
+function Stop-ShellHosts {
+    foreach ($n in 'StartMenuExperienceHost', 'ShellExperienceHost', 'SearchHost', 'ShellHost') {
+        Get-Process $n -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# File names of the modules loaded in the processes with this name (needs admin rights).
+function Get-LoadedModules([string]$process) {
+    @(Get-Process $process -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Modules } catch { } } | ForEach-Object { $_.ModuleName })
+}
+
+# Waits until Explorer has loaded all these DLLs. Returns the ones still missing.
+function Wait-ExplorerModules([string[]]$dlls, [int]$seconds = 20) {
+    $until = (Get-Date).AddSeconds($seconds)
+    do {
+        $loaded = Get-LoadedModules 'explorer'
+        $missing = @($dlls | Where-Object { $loaded -notcontains $_ })
+        if (-not $missing) { return }
+        Start-Sleep -Seconds 1
+    } while ((Get-Date) -lt $until)
+    return $missing
+}
+
+# Smart App Control: 0 off, 1 on, 2 evaluation, nothing when Windows does not have it.
+function Get-SmartAppControlState {
+    (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState
+}
+
+# Energy saver switches the transparency effects of Windows off.
+function Test-EnergySaver {
+    if (-not ('LiquidGlass.Power' -as [type])) {
+        Add-Type -Namespace LiquidGlass -Name Power -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct Status { public byte AcLine, BatteryFlag, BatteryPercent, SaverOn; public int LifeTime, FullLifeTime; }
+[DllImport("kernel32.dll")] static extern bool GetSystemPowerStatus(out Status s);
+public static bool SaverOn() { Status s; return GetSystemPowerStatus(out s) && s.SaverOn == 1; }
+'@
+    }
+    return [LiquidGlass.Power]::SaverOn()
 }

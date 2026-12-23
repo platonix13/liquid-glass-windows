@@ -1,0 +1,69 @@
+# Runs inside the test machine, with admin rights, in the session of the signed-in user.
+$h = 'http://10.0.2.2:8000'
+$ProgressPreference = 'SilentlyContinue'
+function Say($t) { Invoke-RestMethod "$h/log" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes(($t | Out-String))) | Out-Null }
+function Shot($name) { Invoke-RestMethod "$h/shot/$name" | Out-Null }
+Add-Type -Namespace T -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);'
+function Click($x, $y) { [void][T.Keys]::SetCursorPos($x, $y); foreach ($f in 2, 4) { [T.Keys]::mouse_event($f, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 100 } }
+function WinKey([byte]$with = 0) {
+    [T.Keys]::keybd_event(0x5B, 0, 0, [UIntPtr]::Zero)
+    if ($with) { [T.Keys]::keybd_event($with, 0, 0, [UIntPtr]::Zero); [T.Keys]::keybd_event($with, 0, 2, [UIntPtr]::Zero) }
+    [T.Keys]::keybd_event(0x5B, 0, 2, [UIntPtr]::Zero)
+}
+function MinimizeAll { (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2 }
+function Look($prefix) {
+    MinimizeAll
+    Start-Process explorer.exe C:\Windows; Start-Sleep 8; Shot "$prefix-explorer"
+    Start-Process explorer.exe; Start-Sleep 6; Shot "$prefix-explorer-home"
+    WinKey; Start-Sleep 5; Shot "$prefix-start"; WinKey; Start-Sleep 2
+    WinKey 0x41; Start-Sleep 5; Shot "$prefix-quick"; WinKey 0x41; Start-Sleep 2
+    WinKey 0x4E; Start-Sleep 5; Shot "$prefix-calendar"
+    Click 1558 753; Start-Sleep 3; Shot "$prefix-calendar-open"   # the arrow that unfolds the month (1600x900)
+    WinKey 0x4E; Start-Sleep 2
+}
+# First sign-in: bring Windows up to date, then continue here after a restart.
+if (-not (Test-Path C:\prepared)) {
+    New-Item C:\prepared | Out-Null
+    Say 'signed in'
+    powercfg /change monitor-timeout-ac 0
+    New-Item HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Force | New-ItemProperty -Name NoAutoUpdate -Value 1 -PropertyType DWord | Out-Null
+    # Without a graphics card Windows draws acrylic as a solid colour; this makes it draw the real thing.
+    New-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\Dwm -Name ForceEffectMode -Value 2 -PropertyType DWord -Force | Out-Null
+    $a = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\guest.ps1'
+    Register-ScheduledTask -TaskName guest -Action $a -Trigger (New-ScheduledTaskTrigger -AtLogOn -User tester) -RunLevel Highest -User tester | Out-Null
+    try {
+        Invoke-WebRequest "$h/file/update.msu" -OutFile C:\update.msu -UseBasicParsing
+        dism /online /add-package /packagepath:C:\update.msu /quiet /norestart
+        Say "update installed: $LASTEXITCODE (3010 = restart needed)"
+        Remove-Item C:\update.msu
+    } catch { Say "no update: $_" }
+    shutdown /r /t 3
+    return
+}
+try {
+    Start-Sleep 45   # let the first sign-in settle
+    $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+    Say "BUILD $($cv.CurrentBuild).$($cv.UBR) $($cv.DisplayVersion)"
+    Invoke-WebRequest "$h/file/repo.zip" -OutFile C:\repo.zip -UseBasicParsing
+    Expand-Archive C:\repo.zip C:\repo -Force
+    Set-Location C:\repo
+    Shot 'before'
+    Say (cmd /c "install.cmd -NoPause -Lang en -KeepTaskbar 2>&1")
+    Start-Sleep 5
+    Look 'on'
+    Say (cmd /c "check.cmd -NoPause 2>&1")
+    # The icon must survive a restart of Explorer: show it next to the clock to see that.
+    Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue |
+        Where-Object { (Get-ItemProperty $_.PSPath).ExecutablePath -like '*powershell.exe' } |
+        ForEach-Object { New-ItemProperty $_.PSPath -Name IsPromoted -Value 1 -PropertyType DWord -Force | Out-Null; Say 'icon promoted' }
+    Get-Process explorer | Stop-Process -Force; Start-Sleep 15
+    Look 'restarted'
+    $app = "$env:ProgramFiles\LiquidGlassWindows\app\LiquidGlass.ps1"
+    Say "off: $(powershell -NoProfile -ExecutionPolicy Bypass -File $app -Action off)"
+    Get-Process explorer | Stop-Process -Force; Start-Sleep 15
+    Look 'off'
+    Say "on: $(powershell -NoProfile -ExecutionPolicy Bypass -File $app -Action on)"
+    Say (cmd /c "uninstall.cmd -RemoveMods -NoPause 2>&1")
+    Shot 'removed'
+} catch { Say "GUEST FAILED: $_ $($_.ScriptStackTrace)" }
+Say 'GUEST DONE'

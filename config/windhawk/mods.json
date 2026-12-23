@@ -6,7 +6,8 @@
                      "include":  "explorer.exe",
                      "exclude":  "",
                      "architecture":  "x86-64",
-                     "sha256":  "F4463E1176D063B1C659A58CD63620B3955DEED269EB84DBA4C00FF5F0E93495"
+                     "sha256":  "F4463E1176D063B1C659A58CD63620B3955DEED269EB84DBA4C00FF5F0E93495",
+                     "minBuild":  22621
                  },
                  {
                      "id":  "taskbar-dock-animation",
@@ -14,7 +15,8 @@
                      "include":  "explorer.exe",
                      "exclude":  "",
                      "architecture":  "x86-64",
-                     "sha256":  "3226944FD064C51E8847DCE689F4C8AD86CB1F1CF1FAAED38B334BDE2502BE9F"
+                     "sha256":  "3226944FD064C51E8847DCE689F4C8AD86CB1F1CF1FAAED38B334BDE2502BE9F",
+                     "minBuild":  22621
                  },
                  {
                      "id":  "windows-11-start-menu-styler",
@@ -31,6 +33,15 @@
                      "exclude":  "",
                      "architecture":  "x86-64",
                      "sha256":  "8928276296F1AB2CF55C8AFFFCCFC9C663519F21814EA80F32C4F0E6CDE4239B"
+                 },
+                 {
+                     "id":  "windows-11-file-explorer-styler",
+                     "version":  "1.7.2",
+                     "include":  "explorer.exe",
+                     "exclude":  "",
+                     "architecture":  "x86-64",
+                     "sha256":  "FD46BFB0BC486D82BE4F65A760D0C5A148382AD0953DB6B6488F6339DFFF4F46",
+                     "minBuild":  22621
                  }
              ]
 }

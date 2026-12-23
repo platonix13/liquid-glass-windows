@@ -11,6 +11,7 @@ What changes:
 - **Taskbar** becomes a centred glass dock. Icons grow on hover, and the tray and clock sit on a separate glass plate on the right.
 - **Start menu** gets the same glass style.
 - **Quick Settings, the notification center and the calendar** are glass too. Switched-on tiles, the volume slider and the selected day are light grey instead of blue.
+- **File Explorer** windows are glass: the background shows through, blurred.
 - **Keyboard layout switcher** and **volume pop-up** match the same style.
 - **Windows theme**: dark mode, transparency on, taskbar auto-hide.
 
@@ -30,8 +31,7 @@ What changes:
    If Windows shows "Windows protected your PC", click "More info" → "Run anyway".
 3. Wait about a minute. The installer:
    - downloads and silently installs **Windhawk** if it is missing;
-   - installs the four Windhawk mods with ready-made settings;
-   - installs **ExplorerBlurMica** for glass File Explorer windows;
+   - installs the five Windhawk mods with ready-made settings;
    - turns on the dark theme and adds the tray icon;
    - restarts Explorer and the shell menus, so everything shows up without a reboot.
 
@@ -64,13 +64,17 @@ The icon starts at sign-in through the `LiquidGlassWindows` scheduled task with 
 | Taskbar Dock Animation | 1.9.2 | mods.windhawk.net |
 | Windows 11 Start Menu Styler | 1.4.1 | mods.windhawk.net |
 | Windows 11 Notification Center Styler | 1.8 | mods.windhawk.net |
-| [ExplorerBlurMica](https://github.com/Maplespe/ExplorerBlurMica) | 2.0.1 | GitHub release Maplespe/ExplorerBlurMica |
+| Windows 11 File Explorer Styler | 1.7.2 | mods.windhawk.net |
 
-The mods are the prebuilt files from the official Windhawk server, the same ones Windhawk installs itself. Their settings are in `config/windhawk/settings`. ExplorerBlurMica goes to `C:\Program Files\LiquidGlassWindows\ExplorerBlurMica` with the settings from `config/explorerblurmica/config.ini`.
+The mods are the prebuilt files from the official Windhawk server, the same ones Windhawk installs itself. Their settings are in `config/windhawk/settings`. Earlier versions also installed ExplorerBlurMica for File Explorer. On current Windows builds it paints the command bar black, so the installer removes it when you update.
+
+## Troubleshooting
+
+If something looks wrong, run **`check.cmd`**. It changes nothing, opens one File Explorer window and saves `LiquidGlass-check.txt` to the desktop, without the user and computer names: the Windows build, whether the mods are loaded, and what may get in the way.
 
 ## Uninstall
 
-Run **`uninstall.cmd`**. It switches the mods off, removes ExplorerBlurMica (Explorer restarts once), the icon, the scheduled task and the Start menu entry.
+Run **`uninstall.cmd`**. It switches the mods off and removes the icon, the scheduled task and the Start menu entry. Explorer restarts once.
 
 - `uninstall.cmd -RemoveMods` also deletes the mods.
 - Windhawk stays installed. Remove it in Settings → Apps if you do not need it.
@@ -88,7 +92,8 @@ The script updates the `config` folder; then commit the changes.
 ## Requirements
 
 - Windows 11 x64.
-- Tested on build 26300, 3840×2160 at 200% scaling. On other builds the taskbar layout of the Taskbar Styler theme may differ a little.
+- The latest Windows updates. Tested on clean Windows 11 in a virtual machine (install, switch off and on, uninstall): 22H2 (22621.6060), 23H2 (22631.7714), 24H2 (26100.10253), 25H2 (26200.10253), 26H2 (26300.10253).
+- On 21H2 only Start, Quick Settings, notifications and the calendar are glass: the taskbar and File Explorer stay plain. 22H2 without updates has no dock. 26H1 has not been tested.
 - Internet access during installation.
 
 ## Layout
@@ -105,4 +110,4 @@ docs/screenshots/             images for this README
 ## Licenses
 
 - The scripts in this repository are MIT licensed, see `LICENSE`.
-- Windhawk, the mods and ExplorerBlurMica (LGPL-3.0) belong to their authors and are downloaded from official sources during installation.
+- Windhawk and the mods belong to their authors and are downloaded from official sources during installation.
