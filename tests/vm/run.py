@@ -8,7 +8,7 @@ iso, update, repo, out = map(pathlib.Path, sys.argv[1:5])
 here = pathlib.Path(__file__).parent
 work = pathlib.Path('vm-work'); work.mkdir(exist_ok=True); out.mkdir(exist_ok=True)
 files = {'guest.ps1': here / 'guest.ps1', 'repo.zip': repo, 'update.msu': update}
-done = threading.Event(); lock = threading.Lock()
+done = threading.Event(); alive = threading.Event(); lock = threading.Lock()
 
 
 def qmp(command, **arguments):
@@ -45,7 +45,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         text = self.rfile.read(int(self.headers['Content-Length'])).decode('utf-8', 'replace')
         print(text, flush=True)
         with open(out / 'log.txt', 'a') as f: f.write(text + '\n')
-        self.reply()
+        self.reply(); alive.set()
         if 'GUEST DONE' in text: done.set()
 
 
@@ -69,8 +69,9 @@ time.sleep(3)
 for _ in range(20):   # "Press any key to boot from CD"
     qmp('send-key', keys=[{'type': 'qcode', 'data': 'ret'}]); time.sleep(1)
 n = 0
-while not done.wait(120) and vm.poll() is None and time.time() - start < 60 * int(os.environ.get('LIMIT', 60)):
+# Windows must sign in within 40 minutes; the whole run may take two hours on a slow machine.
+while not done.wait(120) and vm.poll() is None and time.time() - start < 60 * (120 if alive.is_set() else 40):
     n += 1; shot('progress')
     print(f'{int(time.time() - start) // 60} min', flush=True)
-vm.kill()
+vm.kill(); vm.wait()   # the disk stays locked until it is gone
 sys.exit(0 if done.is_set() else 1)

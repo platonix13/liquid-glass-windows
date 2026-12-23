@@ -24,6 +24,7 @@ function Look($prefix) {
 # First sign-in: bring Windows up to date, then continue here after a restart.
 if (-not (Test-Path C:\prepared)) {
     New-Item C:\prepared | Out-Null
+    Say 'signed in'
     powercfg /change monitor-timeout-ac 0
     New-Item HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU -Force | New-ItemProperty -Name NoAutoUpdate -Value 1 -PropertyType DWord | Out-Null
     # Without a graphics card Windows draws acrylic as a solid colour; this makes it draw the real thing.
